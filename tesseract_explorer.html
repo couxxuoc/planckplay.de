@@ -220,6 +220,11 @@
   .overlay-btn:hover{ border-color:var(--accent); color:var(--accent); }
   #btn-recentre{ left:0; top:0; }
   #btn-recentre.hidden{ display:none; }
+  @media (min-width: 861px){
+    /* on desktop the title block overlaps the top of the canvas, so
+       Recentre sits in the bottom-left corner, opposite Spin in 4D */
+    #btn-recentre{ top:auto; bottom:0; left:0; }
+  }
   #btn-spin{ right:0; bottom:0; }
 
   @media (max-width: 860px){

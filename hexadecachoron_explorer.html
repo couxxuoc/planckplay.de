@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hexadecachoron Explorer · Hypercube of Physics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   @font-face{
     font-family:'DejaVu Serif';
@@ -18,461 +18,315 @@
     src: url('https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSerif-Italic.ttf') format('truetype');
     font-weight:normal; font-style:italic; font-display:swap;
   }
-  :root{
+
+  /* ---------- Themes ---------- */
+  :root, [data-theme="dark"]{
     --bg:            #1a1a18;
+    --bg-image:      none;
     --bg-panel:      #232320;
     --bg-panel-2:    #2b2b27;
     --line:          #3a3a35;
     --text:          #f2efe9;
     --text-dim:      #9a978d;
-    --orange:        #ffa500;
-    --purple:        #9b30b0;
-    --gray-edge:     #808080;
     --accent:        #d97a3f;
-    --focus:         #e8b96a;
-    --radius:        3px;
+    --accent-ink:    #1a1408;
+    --chip-on-bg:    rgba(217,122,63,0.12);
+    --vertex:        #f2efe9;
+    --vertex-stroke: none;
+    --label-stroke:  #1a1a18;
+    --brand-fade:    rgba(26,26,24,0.85);
+    --overlay-btn-bg:#232320;
+    --radius:        6px;
   }
+  [data-theme="light"]{
+    --bg:            #f4f4f0;
+    --bg-image:      radial-gradient(#b9b9c4 1.1px, transparent 1.25px);
+    --bg-panel:      #ffffff;
+    --bg-panel-2:    #ffffff;
+    --line:          #c9c9d2;
+    --text:          #1c1c2a;
+    --text-dim:      #6b6b7a;
+    --accent:        #2742c8;
+    --accent-ink:    #ffffff;
+    --chip-on-bg:    #2742c8;
+    --vertex:        #1f2fa8;
+    --vertex-stroke: #0f1760;
+    --label-stroke:  #f4f4f0;
+    --brand-fade:    rgba(244,244,240,0.9);
+    --overlay-btn-bg:#ffffff;
+    --radius:        8px;
+  }
+
   *{ box-sizing:border-box; }
   html,body{
     margin:0; padding:0; height:100%;
     background:var(--bg);
+    background-image:var(--bg-image);
+    background-size:22px 22px;
     color:var(--text);
     font-family:'DM Sans', sans-serif;
     -webkit-font-smoothing:antialiased;
   }
   a{ color:inherit; }
 
-  .app{
-    display:flex;
-    min-height:100vh;
-    flex-direction:row-reverse; /* canvas left, controls right — closer to reference layout mirrored for RTL feel; flip via CSS below */
-  }
-  @media (max-width: 860px){
-    .app{ flex-direction:column-reverse; }
-  }
+  .app{ display:flex; min-height:100vh; flex-direction:row-reverse; }
+  @media (max-width: 860px){ .app{ flex-direction:column-reverse; } }
 
   /* ---------- Sidebar ---------- */
   .sidebar{
-    width:320px;
-    flex:0 0 320px;
+    width:320px; flex:0 0 320px;
     background:var(--bg-panel);
     border-left:1px solid var(--line);
-    padding:10px 24px 24px;
+    padding:10px 24px 28px;
     overflow-y:auto;
   }
   @media (max-width: 860px){
-    .sidebar{ width:100%; flex:none; border-left:none; border-top:1px solid var(--line); padding-top:0px; }
+    .sidebar{ width:100%; flex:none; border-left:none; border-top:1px solid var(--line); }
   }
 
   .brand{
-    position:absolute;
-    top:22px; left:28px; right:28px;
-    z-index:2;
-    margin-bottom:0;
-    text-shadow: 0 2px 10px rgba(26,26,24,0.9);
-    background: linear-gradient(to bottom, rgba(26,26,24,0.85) 40%, transparent);
-    padding: 16px 20px 50px;
-    margin: -16px -20px 0;
+    position:absolute; top:22px; left:28px; right:28px; z-index:2;
+    text-shadow: 0 2px 10px var(--brand-fade);
+    background: linear-gradient(to bottom, var(--brand-fade) 40%, transparent);
+    padding: 16px 20px 50px; margin: -16px -20px 0;
+    pointer-events:none;
   }
+  .brand a{ pointer-events:auto; }
+  [data-theme="light"] .brand{ text-shadow:none; }
   .eyebrow{
-  font-family:'DM Mono', monospace;
-  font-size:11px;
-  letter-spacing:.12em;
-  text-transform:uppercase;
-  color:var(--accent);
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  text-decoration:none;
-  cursor:pointer;
-  padding:5px 10px;
-  border-radius:10px;
-  background:rgba(255,255,255,0.06);
-  border:1px solid rgba(255,255,255,0.1);
-  transition:background .15s ease, border-color .15s ease, color .15s ease;
+    font-family:'DM Mono', monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--accent); display:inline-flex; align-items:center; gap:6px; text-decoration:none; cursor:pointer;
+    padding:5px 10px; border-radius:10px; background:rgba(127,127,127,0.08); border:1px solid var(--line);
+    transition:background .15s ease, border-color .15s ease, color .15s ease;
   }
-  .eyebrow:hover{
-    color:#fff;
-    background:rgba(255,255,255,0.12);
-    border-color:var(--accent);
-  }
-  
-  .brand h1{
-    font-family:'EB Garamond', serif;
-    font-weight:600;
-    font-size:26px;
-    line-height:1.15;
-    margin:4px 0 2px;
-  }
-  .brand p{
-    margin:0;
-    font-size:12.5px;
-    color:var(--text-dim);
-  }
+  .eyebrow:hover{ border-color:var(--accent); }
+  .brand h1{ font-family:'EB Garamond', serif; font-weight:600; font-size:26px; line-height:1.15; margin:4px 0 2px; }
+  [data-theme="light"] .brand h1{ font-family:'DM Sans', sans-serif; font-weight:800; font-size:24px; letter-spacing:-.3px; }
+  .brand p{ margin:0; font-size:12.5px; color:var(--text-dim); }
 
-  .section{
-    margin-top:26px;
-    padding-top:20px;
-    border-top:1px solid var(--line);
-  }
-  .section:first-of-type{ border-top:none; margin-top:22px; padding-top:0; }
-
+  .section{ margin-top:22px; padding-top:18px; border-top:1px solid var(--line); }
+  .section.first{ border-top:none; margin-top:18px; padding-top:0; }
   .section h2{
-    font-family:'DM Mono', monospace;
-    font-size:11px;
-    letter-spacing:.1em;
-    text-transform:uppercase;
-    color:var(--text-dim);
-    margin:0 0 12px;
-    display:flex;
-    align-items:center;
-    gap:8px;
+    font-family:'DM Mono', monospace; font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--text-dim); margin:0 0 10px; display:flex; align-items:center; gap:8px;
   }
-  .section h2 .num{ color:var(--accent); }
 
-  /* segmented mode control */
   .segmented{
-    display:flex;
-    background:var(--bg-panel-2);
-    border:1px solid var(--line);
-    border-radius:6px;
-    overflow:hidden;
+    display:flex; background:var(--bg-panel-2); border:1px solid var(--line);
+    border-radius:var(--radius); overflow:hidden;
   }
   .segmented button{
-    flex:1;
-    background:transparent;
-    border:none;
-    color:var(--text-dim);
-    font-family:'DM Sans', sans-serif;
-    font-size:13px;
-    font-weight:500;
-    padding:9px 4px;
-    cursor:pointer;
-    transition:background .15s ease, color .15s ease;
-    border-right:1px solid var(--line);
+    flex:1; background:transparent; border:none; color:var(--text-dim);
+    font-family:'DM Sans', sans-serif; font-size:13px; font-weight:500; padding:8px 4px; cursor:pointer;
+    transition:background .15s ease, color .15s ease; border-right:1px solid var(--line);
   }
   .segmented button:last-child{ border-right:none; }
   .segmented button:hover{ color:var(--text); }
-  .segmented button.active{
-    background:var(--accent);
-    color:#1a1408;
-  }
+  .segmented button.active{ background:var(--accent); color:var(--accent-ink); font-weight:600; }
 
-  .grid-btns{
-    display:grid;
-    grid-template-columns:repeat(4, 1fr);
-    gap:7px;
-    margin-top:12px;
-  }
+  .grid-btns{ display:grid; grid-template-columns:repeat(4, 1fr); gap:7px; margin-top:12px; }
   .grid-btns.planes{ grid-template-columns:repeat(3, 1fr); }
-
+  .grid-btns.cams{ grid-template-columns:repeat(3, 1fr); margin-top:0; }
   .chip{
-    background:var(--bg-panel-2);
-    border:1px solid var(--line);
-    color:var(--text-dim);
-    font-family:'DM Mono', monospace;
-    font-size:12.5px;
-    padding:9px 4px;
-    border-radius:5px;
-    cursor:pointer;
-    text-align:center;
-    transition:all .15s ease;
+    background:var(--bg-panel-2); border:1px solid var(--line); color:var(--text-dim);
+    font-family:'DM Mono', monospace; font-size:12.5px; padding:8px 4px; border-radius:var(--radius);
+    cursor:pointer; text-align:center; transition:all .15s ease; user-select:none;
   }
   .chip:hover{ border-color:var(--accent); color:var(--text); }
-  .chip.active{
-    border-color:var(--orange);
-    color:var(--orange);
-    background:rgba(255,165,0,0.08);
-  }
-  .chip .c{ color: inherit; }
-  .chip[data-plane*="W"].active{ border-color:var(--purple); color:var(--purple); background:rgba(155,48,176,0.10); }
+  .chip.active{ border-color:var(--accent); color:var(--accent); background:var(--chip-on-bg); }
+  [data-theme="light"] .chip.active{ color:#fff; font-weight:600; }
+  .chip.wide{ grid-column:1 / -1; }
 
-  .hint{
-    font-size:11.5px;
-    color:var(--text-dim);
-    margin-top:10px;
-    line-height:1.5;
-  }
+  .hint{ font-size:11.5px; color:var(--text-dim); margin-top:10px; line-height:1.5; }
   .hint b{ color:var(--text); font-weight:600; }
 
-  /* playback */
-  .playback{
-    margin-top:26px;
-    padding-top:20px;
-    border-top:1px solid var(--line);
-    display:none;
-  }
-  .playback.visible{ display:block; }
+  .free-ctrl{ display:none; margin-top:12px; }
+  .free-ctrl.visible{ display:block; }
+  .rng{ margin-top:10px; }
+  .rng label{ display:flex; justify-content:space-between; font-size:11.5px; color:var(--text-dim); margin-bottom:4px; }
+  .rng input[type=range]{ width:100%; accent-color:var(--accent); }
+  .uvec{ font-family:'DM Mono', monospace; font-size:11px; color:var(--text-dim); margin-top:8px; }
 
-  .transport{
-    display:flex;
-    align-items:center;
-    gap:8px;
-  }
+  /* playback */
+  .transport{ display:flex; align-items:center; gap:8px; }
   .icon-btn{
-    background:var(--bg-panel-2);
-    border:1px solid var(--line);
-    color:var(--text);
-    width:34px; height:34px;
-    border-radius:6px;
-    cursor:pointer;
-    display:flex; align-items:center; justify-content:center;
-    transition:all .15s ease;
-    flex:0 0 auto;
+    background:var(--bg-panel-2); border:1px solid var(--line); color:var(--text);
+    width:34px; height:34px; border-radius:var(--radius); cursor:pointer;
+    display:flex; align-items:center; justify-content:center; transition:all .15s ease; flex:0 0 auto;
   }
   .icon-btn:hover{ border-color:var(--accent); }
   .icon-btn svg{ width:14px; height:14px; fill:currentColor; }
   .play-btn{
-    flex:1 1 auto;
-    background:var(--accent);
-    border:1px solid var(--accent);
-    color:#1a1408;
-    font-family:'DM Sans', sans-serif;
-    font-weight:600;
-    font-size:13px;
-    height:34px;
-    border-radius:6px;
-    cursor:pointer;
-    display:flex; align-items:center; justify-content:center; gap:6px;
-    transition:filter .15s ease;
+    flex:1 1 0; min-width:0; background:var(--accent); border:1px solid var(--accent); color:var(--accent-ink);
+    font-family:'DM Sans', sans-serif; font-weight:700; font-size:13px; height:40px; border-radius:var(--radius);
+    cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; transition:filter .15s ease;
   }
   .play-btn:hover{ filter:brightness(1.08); }
-  .play-btn svg{ width:12px; height:12px; fill:currentColor; }
+  .play-btn svg{ width:12px; height:12px; fill:currentColor; flex:0 0 auto; }
+  .play-btn.running{ filter:brightness(1.12); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent); }
+  .vp-dist{ font-family:'DM Mono', monospace; font-size:11.5px; color:var(--text); margin-top:8px; display:none; }
+  .vp-dist.visible{ display:block; }
+  .scrub-row{ margin-top:14px; }
+  .scrub-row input[type=range]{ width:100%; accent-color:var(--accent); }
+  .scrub-labels{ display:flex; justify-content:space-between; font-family:'DM Mono', monospace; font-size:10.5px; color:var(--text-dim); margin-top:4px; }
+  .speed-row{ margin-top:14px; }
+  .speed-row label{ display:flex; justify-content:space-between; font-size:11.5px; color:var(--text-dim); margin-bottom:6px; }
+  .speed-row input[type=range]{ width:100%; accent-color:var(--accent); direction:rtl; }
 
-  .scrub-row{
-    margin-top:14px;
-  }
-  .scrub-row input[type=range]{
-    width:100%;
-    accent-color:var(--accent);
-  }
-  .scrub-labels{
-    display:flex;
-    justify-content:space-between;
-    font-family:'DM Mono', monospace;
-    font-size:10.5px;
-    color:var(--text-dim);
-    margin-top:4px;
-  }
-
-  .speed-row{
-    margin-top:16px;
-  }
-  .speed-row label{
-    display:flex;
-    justify-content:space-between;
-    font-size:11.5px;
-    color:var(--text-dim);
-    margin-bottom:6px;
-  }
-  .speed-row input[type=range]{ width:100%; accent-color:var(--purple); direction:rtl; }
-
-  /* toggle switch */
-  .toggle-row{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    margin-top:22px;
-    padding-top:20px;
-    border-top:1px solid var(--line);
-  }
-  .toggle-row .lbl{
-    font-size:13px;
-    font-weight:500;
-  }
-  .switch{
-    position:relative;
-    width:40px; height:22px;
-    flex:0 0 auto;
-  }
+  /* toggles */
+  .toggle-row{ display:flex; align-items:center; justify-content:space-between; margin-top:12px; }
+  .toggle-row .lbl{ font-size:13px; font-weight:500; }
+  .switch{ position:relative; width:40px; height:22px; flex:0 0 auto; }
   .switch input{ opacity:0; width:0; height:0; }
-  .switch .track{
-    position:absolute; inset:0;
-    background:var(--bg-panel-2);
-    border:1px solid var(--line);
-    border-radius:22px;
-    cursor:pointer;
-    transition:background .15s ease;
-  }
-  .switch .track::before{
-    content:"";
-    position:absolute;
-    width:16px; height:16px;
-    left:2px; top:2px;
-    background:var(--text-dim);
-    border-radius:50%;
-    transition:transform .15s ease, background .15s ease;
-  }
-  .switch input:checked + .track{ background:rgba(217,122,63,0.25); border-color:var(--accent); }
+  .switch .track{ position:absolute; inset:0; background:var(--bg-panel-2); border:1px solid var(--line); border-radius:22px; cursor:pointer; transition:background .15s ease; }
+  .switch .track::before{ content:""; position:absolute; width:16px; height:16px; left:2px; top:2px; background:var(--text-dim); border-radius:50%; transition:transform .15s ease, background .15s ease; }
+  .switch input:checked + .track{ border-color:var(--accent); }
   .switch input:checked + .track::before{ transform:translateX(18px); background:var(--accent); }
 
-  .legend{
-    display:flex;
-    gap:14px;
-    margin-top:14px;
-    flex-wrap:wrap;
+  .legend{ display:flex; gap:10px; margin-top:14px; flex-wrap:nowrap; align-items:center; white-space:nowrap; }
+  .legend .title{ font-size:11.5px; color:var(--text-dim); margin-right:2px; }
+  .legend .item{ display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--text-dim); font-family:'DM Mono', monospace; }
+  .legend .sw{ width:16px; height:5px; border-radius:3px; }
+  .legend .note{ font-family:'DM Sans', sans-serif; font-size:11px; }
+
+  .film-btn{
+    width:100%; margin-top:14px; height:36px; border-radius:var(--radius); cursor:pointer;
+    background:transparent; border:1.5px solid var(--text); color:var(--text);
+    font-family:'DM Sans', sans-serif; font-weight:700; font-size:13px;
   }
-  .legend .item{
-    display:flex; align-items:center; gap:6px;
-    font-size:11px; color:var(--text-dim);
-  }
-  .legend .sw{ width:10px; height:10px; border-radius:2px; }
+  .film-btn:hover{ border-color:var(--accent); color:var(--accent); }
 
   /* ---------- Stage ---------- */
   .stage{
-    flex:1 1 auto;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    padding:32px 20px;
-    position:relative;
-    min-height:100vh;
+    flex:1 1 auto; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:32px 20px; position:relative; min-height:100vh;
+  }
+  @media (min-width: 861px){
+    /* keep the canvas in view while the (taller) sidebar scrolls */
+    .stage{ position:sticky; top:0; height:100vh; align-self:flex-start; }
   }
   .canvas-wrap{
-    width:min(78vh, 640px);
-    max-width:100%;
-    aspect-ratio:1/1;
-    position:relative;
-    cursor:pointer;
+    width:min(calc(100vh - 72px), 720px); max-width:100%; aspect-ratio:1/1; position:relative; overflow:hidden;
+    cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none;
   }
+  .canvas-wrap.dragging{ cursor:grabbing; }
   .vertex-hit{ cursor:pointer; }
-  #stage-svg{
-    width:100%; height:100%; display:block;
-    filter:drop-shadow(0 0 26px rgba(155,48,176,0.06));
+  #stage-svg{ width:100%; height:100%; display:block; overflow:hidden; }
+  .overlay-btn{
+    position:absolute; z-index:3; background:var(--overlay-btn-bg); color:var(--text);
+    border:1.5px solid var(--text); border-radius:var(--radius);
+    font-family:'DM Sans', sans-serif; font-weight:700; font-size:12.5px; padding:6px 11px; cursor:pointer;
   }
-  .cell-toggles{
-    display:flex;
-    justify-content:center;
-    gap:10px;
-    margin-top:8px;
+  .overlay-btn:hover{ border-color:var(--accent); color:var(--accent); }
+  #btn-recentre{ left:0; top:0; }
+  #btn-recentre.hidden{ display:none; }
+  @media (min-width: 861px){
+    /* on desktop the title block overlaps the top of the canvas, so
+       Recentre sits in the bottom-left corner, opposite Spin in 4D */
+    #btn-recentre{ top:auto; bottom:0; left:0; }
   }
-  .cell-toggle-btn{
-    font-family:'DejaVu Serif', 'EB Garamond', serif;
-    font-style:italic;
-    font-size:17px;
-    color:var(--text-dim);
-    background:var(--bg-panel-2);
-    border:1px solid var(--line);
-    border-radius:8px;
-    padding:8px 18px 0px;
-    cursor:pointer;
-    transition:all .15s ease;
-    min-width:44px;
-  }
-  .cell-toggle-btn sup, .cell-toggle-btn sub{ font-size:65%; }
-  .cell-toggle-btn:hover{ border-color:var(--focus); color:var(--text); }
-  .cell-toggle-btn.active{
-    background:rgba(232,185,106,0.15);
-    border-color:var(--focus);
-    color:var(--focus);
-  }
-  .cell-theory-name{
-    text-align:center;
-    margin-top:10px;
-    font-family:'DejaVu Serif', 'EB Garamond', serif;
-    font-style:italic;
-    font-size:14px;
-    color:var(--text-dim);
-    min-height:18px;
-  }
+  #btn-spin{ right:0; bottom:0; }
 
   @media (max-width: 860px){
-    .brand{ position:static; margin-bottom:12px; text-align:center; padding:0; margin:0 0 12px; background:none; }
+    .brand{ position:static; text-align:center; padding:0; margin:0 0 12px; background:none; }
     .stage{ padding:16px 12px; justify-content:flex-start; min-height:0; }
-    .cell-toggle-btn{ padding:7px 12px; font-size:15px; min-width:36px; }
+    .grid-btns.planes{ grid-template-columns:repeat(6, 1fr); gap:5px; }
+    .grid-btns.planes .chip{ padding:7px 2px; font-size:11px; }
   }
 
   .vlabel{
-    font-family:'DejaVu Serif', 'EB Garamond', serif;
-    font-style:italic;
-    fill:#f2efe9;
-    font-size:20px;                 /* <-- change this to resize vertex labels */
-    paint-order:stroke;
-    stroke:#1a1a18;
-    stroke-width:3px;
-    stroke-linejoin:round;
+    font-family:'DejaVu Serif', 'EB Garamond', serif; font-style:italic; fill:var(--text);
+    font-size:16px; paint-order:stroke; stroke:var(--label-stroke); stroke-width:3px; stroke-linejoin:round;
+    pointer-events:none;
   }
+  ::selection{ background:var(--accent); color:var(--accent-ink); }
 
-  ::selection{ background:var(--accent); color:#1a1408; }
+  /* ---------- Film mode (clean 9:16 frame for screen recording) ---------- */
+  .film-wm, .film-cap, .film-exit{ display:none; }
+  body.film .sidebar, body.film .brand,
+  body.film #btn-recentre, body.film #btn-spin{ display:none; }
+  body.film .stage{
+    width:min(100vw, calc(100vh * 9 / 16)); height:100vh; min-height:0; margin:0 auto; padding:0;
+    flex:0 0 auto; justify-content:center; overflow:hidden;
+  }
+  body.film .canvas-wrap{ width:100%; max-width:none; }
+  body.film .vlabel{ display:none; }
+  body.film .film-wm{
+    display:block; position:absolute; top:4.5%; left:7%; z-index:3;
+    font-weight:800; font-size:clamp(14px, 2.4vh, 22px); letter-spacing:-.2px;
+  }
+  body.film .film-wm span{ font-weight:400; color:var(--text-dim); }
+  body.film .film-cap{
+    display:block; position:absolute; left:7%; right:7%; bottom:7%; z-index:3; outline:none;
+    font-weight:800; font-size:clamp(20px, 3.6vh, 34px); line-height:1.2;
+  }
+  body.film .film-cap .sub{ display:block; font-weight:400; font-size:.48em; color:var(--text-dim); margin-top:.6em; line-height:1.4; }
+  body.film .film-exit{
+    display:block; position:fixed; top:12px; right:12px; z-index:9; opacity:.0; transition:opacity .3s ease;
+    background:var(--overlay-btn-bg); color:var(--text); border:1px solid var(--line); border-radius:var(--radius);
+    font-family:'DM Sans', sans-serif; font-size:12px; padding:6px 10px; cursor:pointer;
+  }
+  body.film.show-exit .film-exit, body.film .film-exit:hover{ opacity:1; }
 
   /* ---------- Theory modal ---------- */
-  .theory-overlay{
-    position:fixed; inset:0;
-    background:rgba(10,10,9,0.82);
-    display:none;
-    align-items:center;
-    justify-content:center;
-    padding:24px;
-    z-index:50;
-  }
+  .theory-overlay{ position:fixed; inset:0; background:rgba(10,10,9,0.82); display:none; align-items:center; justify-content:center; padding:24px; z-index:50; }
   .theory-overlay.open{ display:flex; }
-  .theory-modal{
-    background:var(--bg-panel);
-    border:1px solid var(--line);
-    border-radius:8px;
-    width:min(560px, 100%);
-    max-height:min(88vh, 720px);
-    overflow-y:auto;
-    position:relative;
-    box-shadow:0 30px 80px rgba(0,0,0,0.5);
-  }
-  .theory-close{
-    position:absolute;
-    top:14px; right:14px;
-    width:32px; height:32px;
-    border-radius:50%;
-    background:var(--bg-panel-2);
-    border:1px solid var(--line);
-    color:var(--text);
-    font-size:18px;
-    line-height:1;
-    cursor:pointer;
-    display:flex; align-items:center; justify-content:center;
-    z-index:2;
-    transition:border-color .15s ease;
-  }
+  .theory-modal{ background:var(--bg-panel); border:1px solid var(--line); border-radius:8px; width:min(560px, 100%); max-height:min(88vh, 720px); overflow-y:auto; position:relative; box-shadow:0 30px 80px rgba(0,0,0,0.5); }
+  .theory-close{ position:absolute; top:14px; right:14px; width:32px; height:32px; border-radius:50%; background:var(--bg-panel-2); border:1px solid var(--line); color:var(--text); font-size:18px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; z-index:2; transition:border-color .15s ease; }
   .theory-close:hover{ border-color:var(--accent); }
-  .theory-thumb-wrap{
-    width:100%; aspect-ratio:3/2;
-    background:#eeeee8;
-    overflow:hidden;
-  }
+  .theory-thumb-wrap{ width:100%; aspect-ratio:3/2; background:#eeeee8; overflow:hidden; }
   .theory-thumb-wrap img{ width:100%; height:100%; object-fit:cover; display:block; }
   .theory-body{ padding:22px 26px 28px; }
-  .theory-coords{
-    font-family:'DejaVu Serif', 'EB Garamond', serif;
-    font-style:italic;
-    font-size:12.5px;
-    color:var(--accent);
-    margin-bottom:6px;
+  .theory-coords{ font-family:'DejaVu Serif', 'EB Garamond', serif; font-style:italic; font-size:12.5px; color:var(--accent); margin-bottom:6px; }
+  .theory-name{ font-family:'EB Garamond', serif; font-weight:600; font-size:22px; line-height:1.2; margin-bottom:14px; }
+  [data-theme="light"] .theory-name{ font-family:'DM Sans', sans-serif; font-weight:800; font-size:20px; }
+  .theory-blurb, .theory-detail p{ font-size:13.5px; line-height:1.7; color:var(--text-dim); margin-bottom:12px; }
+  .theory-detail{ margin-top:14px; padding-top:14px; border-top:1px solid var(--line); }
+  .theory-visual-note{ font-size:11.5px; font-style:italic; opacity:.7; }
+  @media (max-width:560px){ .theory-body{ padding:18px 18px 22px; } .theory-name{ font-size:19px; } }
+</style>
+<style>
+  /* ---------- Hexadecachoron additions ---------- */
+  /* leave room under the canvas for the slider + switches */
+  .canvas-wrap{ width:min(calc(100vh - 210px), 720px); }
+  [data-theme="dark"] .canvas-wrap{ width:min(calc(100vh - 150px), 720px); }
+  body.film .canvas-wrap{ width:100%; }
+  .under-canvas{ display:flex; flex-direction:column; align-items:center; gap:12px; margin-top:8px; width:min(720px, 100%); }
+
+  .spread-row{ width:min(380px, 80%); }
+  .spread-row input[type=range]{ width:100%; accent-color:var(--accent); }
+  .spread-labels{ display:flex; justify-content:space-between; font-size:12.5px; font-weight:600; color:var(--text-dim); margin-top:2px; }
+  [data-theme="dark"] .spread-row{ display:none; }
+
+  .const-toggles{ display:flex; justify-content:center; flex-wrap:wrap; gap:10px 22px; }
+  .ct{ display:flex; align-items:center; gap:9px; background:none; border:none; padding:0; cursor:pointer; color:var(--text); font-family:'DM Sans', sans-serif; }
+  .ct .trk{ position:relative; width:52px; height:30px; border-radius:16px; border:2px solid var(--text); background:var(--bg-panel-2); transition:background .15s ease; flex:0 0 auto; }
+  .ct .knb{ position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:var(--c); border:1.5px solid var(--text); transition:left .15s ease, background .15s ease; }
+  .ct.on .trk{ background:var(--c); }
+  .ct.on .knb{ left:25px; background:#fff; }
+  .ct .txt{ display:flex; flex-direction:column; align-items:flex-start; line-height:1.05; }
+  .ct .sym{ font-family:'DejaVu Serif', 'EB Garamond', serif; font-style:italic; font-weight:700; font-size:17px; color:var(--c); }
+  .ct .sym sup, .ct .sym sub{ font-size:65%; }
+  .ct .word{ font-size:12.5px; color:var(--text-dim); }
+
+  .theory-link{
+    background:none; border:none; cursor:pointer; color:var(--text);
+    font-family:'DejaVu Serif', 'EB Garamond', serif; font-style:italic; font-size:15px; padding:2px 6px;
+    display:inline-flex; align-items:center; gap:8px; min-height:22px;
   }
-  .theory-name{
-    font-family:'EB Garamond', serif;
-    font-weight:600;
-    font-size:22px;
-    line-height:1.2;
-    margin-bottom:14px;
-  }
-  .theory-blurb, .theory-detail p{
-    font-size:13.5px;
-    line-height:1.7;
-    color:var(--text-dim);
-    margin-bottom:12px;
-  }
-  .theory-detail{
-    margin-top:14px;
-    padding-top:14px;
-    border-top:1px solid var(--line);
-  }
-  .theory-visual-note{
-    font-size:11.5px;
-    font-style:italic;
-    color:rgba(242,239,233,0.4);
-  }
-  @media (max-width:560px){
-    .theory-body{ padding:18px 18px 22px; }
-    .theory-name{ font-size:19px; }
+  [data-theme="light"] .theory-link{ font-family:'DM Sans', sans-serif; font-style:normal; font-weight:700; }
+  .theory-link .i{ font-style:normal; font-family:'DM Sans', sans-serif; font-size:11px; font-weight:700; width:18px; height:18px; border-radius:50%; border:1.5px solid currentColor; display:inline-flex; align-items:center; justify-content:center; opacity:.7; }
+  .theory-link:hover .i{ opacity:1; }
+  .theory-link .dot{ width:12px; height:12px; border-radius:3px; flex:0 0 auto; }
+
+  .clabel{ font-family:'DejaVu Serif', 'EB Garamond', serif; font-style:italic; font-weight:700; font-size:22px;
+    paint-order:stroke; stroke:var(--label-stroke); stroke-width:4px; stroke-linejoin:round; pointer-events:none; }
+  .piece{ cursor:pointer; }
+
+  body.film .under-canvas{ display:none; }
+  @media (max-width: 860px){
+    .ct .trk{ width:44px; height:26px; } .ct .knb{ width:16px; height:16px; } .ct.on .knb{ left:21px; }
+    .const-toggles{ display:grid; grid-template-columns:repeat(2, auto); gap:10px 26px; }
   }
 </style>
 </head>
@@ -481,7 +335,7 @@
 <div class="app">
 
   <aside class="sidebar">
-    <div class="section">
+    <div class="section first">
       <h2>View</h2>
       <div class="segmented" id="mode-seg">
         <button data-mode="viewpoint">Viewpoint</button>
@@ -495,7 +349,7 @@
           <div class="chip" data-axis="Z">Z</div>
           <div class="chip active" data-axis="W">W</div>
         </div>
-        <div class="hint">Move the viewpoint along one axis toward the hyperplane. The 16‑cell swells and turns inside‑out as the viewer passes through it.</div>
+        <div class="hint" id="axis-hint"></div>
       </div>
 
       <div id="plane-picker" style="display:block;">
@@ -506,53 +360,72 @@
           <div class="chip" data-plane="XW">XW</div>
           <div class="chip" data-plane="YW">YW</div>
           <div class="chip" data-plane="ZW">ZW</div>
+          <div class="chip wide" data-plane="FREE">Free plane · u W</div>
         </div>
-        <div class="hint">Rotate the 16‑cell in a chosen 4D plane at fixed viewpoint. XY/XZ/YZ look like ordinary 3D spin; XW/YW/ZW turn through the fourth dimension.</div>
-      </div>
-    </div>
-
-    <div class="playback visible" id="playback">
-      <div class="section" style="margin-top:0; padding-top:0; border-top:none;">
-        <h2>Playback</h2>
-        <div class="transport">
-          <button class="icon-btn" id="btn-prev" title="Previous frame">
-            <svg viewBox="0 0 16 16"><path d="M12 2v12L4 8z"/></svg>
-          </button>
-          <button class="play-btn" id="btn-play">
-            <svg id="play-icon" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>
-            <span id="play-label">Play</span>
-          </button>
-          <button class="icon-btn" id="btn-next" title="Next frame">
-            <svg viewBox="0 0 16 16"><path d="M4 2v12l8-6z"/></svg>
-          </button>
-        </div>
-
-        <div class="scrub-row">
-          <input type="range" id="scrubber" min="0" max="99" step="1" value="0">
-          <div class="scrub-labels">
-            <span id="scrub-current">frame 0</span>
-            <span id="scrub-total">/ 99</span>
+        <div class="free-ctrl" id="free-ctrl">
+          <div class="rng">
+            <label><span>direction of u in the xy‑plane</span><span id="phi-val">45°</span></label>
+            <input type="range" id="phi" min="0" max="180" step="1" value="45">
           </div>
+          <div class="rng">
+            <label><span>tilt of u toward z</span><span id="tau-val">20°</span></label>
+            <input type="range" id="tau" min="-90" max="90" step="1" value="20">
+          </div>
+          <div class="uvec" id="uvec"></div>
         </div>
-
-        <div class="speed-row">
-          <label><span>Speed</span><span id="speed-val">5.0 fps</span></label>
-          <input type="range" id="speed" min="40" max="500" step="10" value="200">
-        </div>
+        <div class="hint" id="plane-hint"></div>
       </div>
     </div>
 
-    <div class="toggle-row">
-      <span class="lbl">Show labels</span>
-      <label class="switch">
-        <input type="checkbox" id="labels-toggle" checked>
-        <span class="track"></span>
-      </label>
+    <div class="section">
+      <h2>Playback</h2>
+      <div class="transport">
+        <button class="icon-btn" id="btn-prev" title="One step back">
+          <svg viewBox="0 0 16 16"><rect x="2" y="3" width="2" height="10"/><path d="M13 3v10L5 8z"/></svg>
+        </button>
+        <button class="play-btn" id="btn-back" title="Play backward"></button>
+        <button class="play-btn" id="btn-play" title="Play forward"></button>
+        <button class="icon-btn" id="btn-next" title="One step forward">
+          <svg viewBox="0 0 16 16"><rect x="12" y="3" width="2" height="10"/><path d="M3 3v10l8-5z"/></svg>
+        </button>
+      </div>
+      <div class="scrub-row">
+        <input type="range" id="scrubber" min="0" max="360" step="1" value="0">
+        <div class="scrub-labels"><span id="scrub-current">θ = 0°</span><span id="scrub-total">/ 360°</span></div>
+        <div class="vp-dist" id="vp-dist"></div>
+      </div>
+      <div class="speed-row">
+        <label><span>Speed</span><span id="speed-val"></span></label>
+        <input type="range" id="speed" min="40" max="500" step="10" value="200">
+      </div>
     </div>
 
-    <div class="legend">
-      <div class="item"><span class="sw" style="background:var(--focus)"></span> highlighted cell</div>
-      <div class="item"><span class="sw" style="background:var(--gray-edge)"></span> other tetrahedra</div>
+    <div class="section">
+      <h2>Look</h2>
+      <div class="segmented" id="theme-seg">
+        <button data-theme="dark">Dark</button>
+        <button data-theme="light">Light · PlanckPlay</button>
+      </div>
+      <h2 style="margin-top:16px;">Camera</h2>
+      <div class="grid-btns cams" id="cam-btns">
+        <div class="chip active" data-cam="iso">Iso</div>
+        <div class="chip" data-cam="front">Front</div>
+        <div class="chip" data-cam="top">Top</div>
+      </div>
+      <div class="hint"><b>Turn the shape:</b> drag (mouse) or one finger.<br><b>Zoom:</b> scroll wheel or pinch.<br><b>Move view:</b> Ctrl + drag, right‑button drag, or slide two fingers.<br><b>Recentre:</b> bring back the default view.</div>
+
+      <div class="toggle-row">
+        <span class="lbl">Show labels</span>
+        <label class="switch"><input type="checkbox" id="labels-toggle" checked><span class="track"></span></label>
+      </div>
+      <div class="toggle-row">
+        <span class="lbl">Cycle through the 16 cells</span>
+        <label class="switch"><input type="checkbox" id="cycle-toggle" checked><span class="track"></span></label>
+      </div>
+
+      <div class="legend" id="legend"></div>
+
+      <button class="film-btn" id="btn-film">Film mode · clean 9:16 frame</button>
     </div>
   </aside>
 
@@ -560,27 +433,34 @@
     <div class="brand">
       <a class="eyebrow" href="./#projections" title="Back to Projections" id="back-link">&#9664; PlanckPlay · Hypercube of Physics</a>
       <h1>Hexadecachoron Projections</h1>
-      <p>16‑cell polytope, dual of the tesseract — click on the highlighted tetrahedra to explore on/off combinations of G, c&#x207B;&#xB9;, h and k<sub style="font-size:.7em">B</sub>.</p>
+      <p>16‑cell polytope, dual of the tesseract — switch G, c&#x207B;&#xB9;, h and k<sub style="font-size:.7em">B</sub> on and off to pick one of its 16 tetrahedra.</p>
     </div>
-    <div class="canvas-wrap">
+    <div class="film-wm">PlanckPlay <span>· planckplay.de</span></div>
+    <div class="canvas-wrap" id="canvas-wrap">
       <svg id="stage-svg" viewBox="0 0 640 640"></svg>
+      <button class="overlay-btn hidden" id="btn-recentre">Recentre</button>
+      <button class="overlay-btn" id="btn-spin">Spin in 4D</button>
     </div>
-    <div class="cell-toggles" id="cell-toggles">
-      <button class="cell-toggle-btn" data-const="G">G</button>
-      <button class="cell-toggle-btn" data-const="C">c<sup>-1</sup></button>
-      <button class="cell-toggle-btn" data-const="H">h</button>
-      <button class="cell-toggle-btn" data-const="K">k<sub>B</sub></button>
+    <div class="under-canvas">
+      <div class="spread-row">
+        <input type="range" id="spread" min="0" max="100" step="1" value="0" aria-label="Assemble or spread the 16 tetrahedra">
+        <div class="spread-labels"><span>Assemble</span><span>Spread</span></div>
+      </div>
+      <div class="const-toggles" id="const-toggles"></div>
+      <button class="theory-link" id="theory-link" title="Read about this theory"></button>
     </div>
-    <div class="cell-theory-name" id="cell-theory-name"></div>
+    <div class="film-cap" id="film-cap" contenteditable="true" spellcheck="false">Sixteen tetrahedra, one 4D shape.</div>
   </main>
 
 </div>
+<button class="film-exit" id="film-exit">Exit film mode (Esc) · tap the caption to edit it</button>
 
 <div class="theory-overlay" id="theory-overlay" role="dialog" aria-modal="true" aria-hidden="true">
   <div class="theory-modal">
     <button class="theory-close" id="theory-close" aria-label="Close">&times;</button>
     <div class="theory-thumb-wrap"><img id="theory-img" src="" alt=""></div>
     <div class="theory-body">
+      <div class="theory-coords" id="theory-coords"></div>
       <div class="theory-name" id="theory-name"></div>
       <p class="theory-blurb" id="theory-blurb"></p>
       <div class="theory-detail">
@@ -596,90 +476,84 @@
   "use strict";
 
   // ---------------------------------------------------------------------
-  // 1. GEOMETRY  (mirrors hexadecachoron_rotations_pointofview.py exactly)
+  // 1. GEOMETRY  (mirrors hexadecachoron_rotations_pointofview.py)
   // ---------------------------------------------------------------------
-  const A = 10/3; // scale factor
+  const A = 10/3;
+  const all = [];
+  for(let b=0;b<16;b++) all.push([(b>>3)&1,(b>>2)&1,(b>>1)&1,b&1]);
+  const even = all.filter(c => (c[0]+c[1]+c[2]+c[3]) % 2 === 0);  // 8 vertices of the 16-cell
+  const coordsOrdered = even.filter(c => c[3]===0).concat(even.filter(c => c[3]===1));
+  const VERT4D = coordsOrdered.map(c => c.map(v => (v*2-1)*A));
 
-  function range4Bits(){
-    // Matches Python's itertools.product([0,1], repeat=4): the LAST
-    // coordinate varies fastest, the FIRST is the most significant bit.
-    const out = [];
-    for(let b=0;b<16;b++){
-      out.push([ (b>>3)&1, (b>>2)&1, (b>>1)&1, (b>>0)&1 ]);
-    }
-    return out;
-  }
-
-  // even-parity 4-bit tuples -> the 8 vertices of the 16-cell
-  const allCoords = range4Bits().filter(c => (c[0]+c[1]+c[2]+c[3]) % 2 === 0);
-  const inner = allCoords.filter(c => c[3] === 0); // 4 verts
-  const outer = allCoords.filter(c => c[3] === 1); // 4 verts
-  const coordsOrdered = inner.concat(outer);
-  const VERT4D = coordsOrdered.map(c => c.map(v => (v*2 - 1) * A));
-
-  // edges, replicating the antipodal-skip logic. Colors are no longer
-  // static (orange=inner/purple=outer) — every edge is now colored per
-  // frame as gold (part of the currently highlighted cell) or gray
-  // (everything else), see CELL_TOGGLE_VERTICES + render() below.
+  // 24 edges: every pair except the 4 antipodal pairs
   const EDGES = [];
-  for(let i=0;i<8;i++){
-    for(let j=i+1;j<8;j++){
-      const vi = VERT4D[i], vj = VERT4D[j];
-      const antipodal = vi.every((val,k) => Math.abs(val + vj[k]) < 1e-9);
-      if(antipodal) continue;
-      EDGES.push([i,j]);
-    }
-  }
-  const GOLD = '#e8b96a'; // mirrors CSS var(--focus)
-  const GRAY_EDGE = '#808080';
-
-  // Labels: exactly as in the two notebook cells — each labels only HALF
-  // the 8 vertices, the other half left blank on purpose. Left as-is; the
-  // hexadecachoron is the dual of the tesseract, so its own axes are not
-  // simply G/c/h/k_B the way the tesseract's are.
-  const LABELS_VIEWPOINT = [
-    null, null, null, null,
-    {base:'k', sub:'B'}, {base:'c', sup:'-1'}, {base:'G'}, {base:'h'},
-  ];
-  const LABELS_ROTATION = [
-    null, null, null, null,
-    {base:'k', sub:'B'}, {base:'c', sup:'-1'}, {base:'G'}, {base:'h'},
-  ];
-  function labelSetForMode(mode){
-    return mode === 'rotation' ? LABELS_ROTATION : LABELS_VIEWPOINT;
+  for(let i=0;i<8;i++) for(let j=i+1;j<8;j++){
+    const anti = VERT4D[i].every((v,k) => Math.abs(v + VERT4D[j][k]) < 1e-9);
+    if(!anti) EDGES.push([i,j]);
   }
 
-  // ---------------------------------------------------------------------
-  // 1b. TETRAHEDRAL CELLS  (the 16-cell's 16 tetrahedra, one per G/c^-1/h/k_B
-  // combination)
-  // ---------------------------------------------------------------------
-  // The 8 vertices form 4 antipodal pairs. Every tetrahedral cell of the
-  // 16-cell is formed by picking exactly one vertex from each pair — 2^4 =
-  // 16 combinations, each a valid tetrahedron (only same-pair vertices are
-  // non-edges, and this always picks different-pair vertices).
-  // Each pair here is anchored to the vertex already carrying that
-  // constant's label (G=6, c^-1=5, h=7, k_B=4); its antipodal partner is
-  // the "off" choice. All-off (0000) => the inner tetrahedron (indices
-  // 0-3, Newtonian Mechanics). All-on (1111) => the outer tetrahedron
-  // (indices 4-7, TORE).
-  const CELL_TOGGLE_VERTICES = {
-    G: { on:6, off:1 },
-    C: { on:5, off:2 }, // c^-1
-    H: { on:7, off:0 },
-    K: { on:4, off:3 }, // k_B
+  // The 8 vertices form 4 antipodal pairs, one per constant. Each cell
+  // (tetrahedron) takes one vertex of every pair: the "on" vertex when the
+  // constant is switched on, its antipode when off -> 2^4 = 16 cells.
+  // (Same anchoring as the previous explorer: G=6, c^-1=5, h=7, k_B=4.)
+  const CONSTS = ['G','C','H','K'];
+  const PAIR = { G:{on:6, off:1}, C:{on:5, off:2}, H:{on:7, off:0}, K:{on:4, off:3} };
+  const VERTEX_CONST = {}; CONSTS.forEach(k => { VERTEX_CONST[PAIR[k].on] = k; VERTEX_CONST[PAIR[k].off] = k; });
+  const CONST_INFO = {
+    G: { sym:'G',           html:'G',               word:'gravity' },
+    C: { sym:'c⁻¹',         html:'c<sup>−1</sup>',  word:'relativity' },
+    H: { sym:'h',           html:'h',               word:'quantum' },
+    K: { sym:'k_B',         html:'k<sub>B</sub>',   word:'temperature' },
   };
-  function activeVertexIndices(toggles){
-    return [
-      toggles.G ? CELL_TOGGLE_VERTICES.G.on : CELL_TOGGLE_VERTICES.G.off,
-      toggles.C ? CELL_TOGGLE_VERTICES.C.on : CELL_TOGGLE_VERTICES.C.off,
-      toggles.H ? CELL_TOGGLE_VERTICES.H.on : CELL_TOGGLE_VERTICES.H.off,
-      toggles.K ? CELL_TOGGLE_VERTICES.K.on : CELL_TOGGLE_VERTICES.K.off,
-    ];
+
+  function cellKey(t){ return CONSTS.map(k => t[k] ? '1' : '0').join(''); }
+  function cellVerts(key){ return CONSTS.map((k,n) => key[n]==='1' ? PAIR[k].on : PAIR[k].off); }
+  const CELL_KEYS = []; for(let n=0;n<16;n++) CELL_KEYS.push(n.toString(2).padStart(4,'0'));
+  const FACES = [[0,1,2],[0,1,3],[0,2,3],[1,2,3]];
+  const CELL_EDGES = [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+
+  // Colours of the four constants, as in the PlanckPlay app switches.
+  const COLORS = {
+    light: { G:'#7658d2', C:'#479bad', H:'#c9517e', K:'#da8538', none:'#9fa1aa', edge:'#1c1c2a', edgeDim:'#9a9aa6' },
+    dark:  { G:'#9d88ff', C:'#4cc3d1', H:'#ff6f9a', K:'#ffa94d', none:'#8a8a85', edge:'#f2efe9', edgeDim:'#6d6b64' },
+  };
+  function hexToRgb(h){ const n = parseInt(h.slice(1),16); return [n>>16, (n>>8)&255, n&255]; }
+  function rgbToHex(c){ return '#' + c.map(v => Math.round(v).toString(16).padStart(2,'0')).join(''); }
+  // A cell's colour is the average of the colours of its switched-on
+  // constants (grey when none are on) — the same mixing as in the app.
+  // Mixed cells: hue from the average of the switched-on colours, then
+  // lifted to the light, soft tints the app uses (plain RGB averages turn
+  // brown). Single constants keep their switch colour; none = grey.
+  function rgbToHsl([r,g,b]){
+    r/=255; g/=255; b/=255;
+    const mx = Math.max(r,g,b), mn = Math.min(r,g,b), l = (mx+mn)/2;
+    if(mx === mn) return [0,0,l];
+    const d = mx-mn, s = l > .5 ? d/(2-mx-mn) : d/(mx+mn);
+    let h = mx === r ? (g-b)/d + (g<b ? 6 : 0) : mx === g ? (b-r)/d + 2 : (r-g)/d + 4;
+    return [h*60, s, l];
+  }
+  function hslToRgb([h,s,l]){
+    const k = n => (n + h/30) % 12, a = s*Math.min(l, 1-l);
+    const f = n => l - a*Math.max(-1, Math.min(k(n)-3, 9-k(n), 1));
+    return [f(0)*255, f(8)*255, f(4)*255];
+  }
+  function cellColor(key){
+    const pal = COLORS[state.theme];
+    const on = CONSTS.filter((k,n) => key[n]==='1');
+    if(!on.length) return pal.none;
+    if(on.length === 1) return pal[on[0]];
+    const rgb = [0,0,0];
+    on.forEach(k => hexToRgb(pal[k]).forEach((v,i) => rgb[i] += v/on.length));
+    let [h, s0] = rgbToHsl(rgb);
+    // teal + orange averages land on olive/yellow-green; the app shows a
+    // soft tan there instead
+    if(h > 45 && h < 170){ h = 30; s0 = 0.18; }
+    const dark = state.theme === 'dark';
+    const s = s0 < 0.2 ? 0.3 : Math.max(0.42, Math.min(0.58, s0 * 1.6));
+    const l = (dark ? 0.60 : 0.64) + 0.035*(on.length-2);
+    return rgbToHex(hslToRgb([h, s, l]));
   }
 
-  // The 16 theories, keyed by an explicit "GCHK" bit string (not array
-  // position) to avoid the ordering mix-ups from earlier in this project.
-  // Content matches the Theories section of index.html / index_de.html.
   const THEORY_BY_BITS = {
     "0000": { name:"Newtonian Mechanics", img:"01-newtonian-mechanics.png",
       blurb:"No gravity. No light-speed limit. No quantum effects. No temperature. The motion of objects under forces — F = ma — where modern science began.",
@@ -687,11 +561,11 @@
       visual:"The complex equilibrium of forces of a surfer." },
     "0010": { name:"Quantum Mechanics", img:"07-quantum-mechanics.png",
       blurb:"Particles don't have definite positions until measured. Energy comes in discrete packets. Planck's constant h sets the scale at which this strangeness kicks in.",
-      detail:"The 1920s formulations of Schrödinger and Heisenberg transformed physics. Einstein protested: \u201CGod does not play dice.\u201D The dice disagree.",
+      detail:"The 1920s formulations of Schrödinger and Heisenberg transformed physics. Einstein protested: “God does not play dice.” The dice disagree.",
       visual:"Entanglement of particles — their state cannot be described independently anymore." },
     "0100": { name:"Special Relativity & Electrodynamics", img:"05-special-relativity-electrodynamics.png",
-      blurb:"Nothing travels faster than light. Einstein's 1905 theory derived E = mc\u00B2, time dilation, and unified electricity and magnetism.",
-      detail:"The constant that matters is c\u207B\u00B9 — as c \u2192 \u221E, special relativity collapses back to Newton. Maxwell's equations live here too.",
+      blurb:"Nothing travels faster than light. Einstein's 1905 theory derived E = mc², time dilation, and unified electricity and magnetism.",
+      detail:"The constant that matters is c⁻¹ — as c → ∞, special relativity collapses back to Newton. Maxwell's equations live here too.",
       visual:"The twin paradox — a classic thought experiment in special relativity." },
     "0110": { name:"Quantum Field Theory", img:"11-quantum-field-theory.png",
       blurb:"The Standard Model of particle physics. Every particle is an excitation of a field. QFT predicts the electron's magnetic moment to twelve decimal places.",
@@ -711,22 +585,22 @@
       visual:"Space-time geometry is curved due to the mass." },
     "1110": { name:"Theory of Everything (TOE)", img:"15-theory-of-everything.png",
       blurb:"The holy grail: a single theory uniting quantum field theory and general relativity. Superstring theory and loop quantum gravity are the leading candidates.",
-      detail:"Neither has been experimentally confirmed. The Planck length (~10\u207B\u00B3\u2075 m), where quantum gravity must matter, is 10\u00B2\u2070 times smaller than a proton. Progress is slow, but the question is real.",
+      detail:"Neither has been experimentally confirmed. The Planck length (~10⁻³⁵ m), where quantum gravity must matter, is 10²⁰ times smaller than a proton. Progress is slow, but the question is real.",
       visual:"String theory — one vision of the Theory of Everything." },
     "0001": { name:"Classical Statistical Mechanics", img:"02-classical-statistical-mechanics.png",
       blurb:"A gas is trillions of colliding particles. Boltzmann's constant k_B connects a particle's average energy to the temperature of the whole gas.",
       detail:"With it, heat, entropy, and pressure emerge from statistics. Boltzmann's tombstone in Vienna reads simply: S = k_B log W.",
-      visual:"Terms such as \u201Chot\u201D and \u201Ccold\u201D depend on the activation energy." },
+      visual:"Terms such as “hot” and “cold” depend on the activation energy." },
     "0011": { name:"Quantum Statistical Mechanics", img:"08-quantum-statistical-mechanics.png",
-      blurb:"Truly identical particles can all pile into the same state (bosons) or refuse to share one (fermions). This gives us superconductors and Bose\u2013Einstein condensates.",
+      blurb:"Truly identical particles can all pile into the same state (bosons) or refuse to share one (fermions). This gives us superconductors and Bose–Einstein condensates.",
       detail:"Planck's 1900 black-body law — the first quantum formula — lives here too.",
-      visual:"A noisy qubit — the environment \u201Cleaks\u201D information out of the qubit system." },
+      visual:"A noisy qubit — the environment “leaks” information out of the qubit system." },
     "0101": { name:"Special Relativity & Statistical Mechanics", img:"06-special-relativity-statistical-mechanics.png",
       blurb:"What temperature does a moving body have? This question has been debated since 1907 and remains unresolved.",
       detail:"Planck, Einstein, and others proposed different answers — and all may be correct, depending on how you define temperature for a moving system. A rare case of a theory that is more puzzle than solution.",
       visual:"What is the temperature of a moving body?" },
     "0111": { name:"Quantum Field Theory & Temperature", img:"12-qft-temperature.png",
-      blurb:"Planck's 1900 black-body formula was the first equation to combine c\u207B\u00B9, h, and k_B — it launched quantum physics.",
+      blurb:"Planck's 1900 black-body formula was the first equation to combine c⁻¹, h, and k_B — it launched quantum physics.",
       detail:"The Unruh effect predicts that an accelerating detector in empty space will measure a nonzero temperature. Hot vacuum: still unconfirmed experimentally, but theoretically compelling.",
       visual:"Three constants, the first quantum formula, and a glowing black-body." },
     "1001": { name:"Statistical Mechanics & Newtonian Gravity", img:"04-statistical-mechanics-newtonian-gravity.png",
@@ -735,7 +609,7 @@
       visual:"Star formation — simplest astrophysics." },
     "1011": { name:"Non-Relativistic Quantum Gravity & Temperature", img:"14-nonrelativistic-quantum-gravity-temperature.png",
       blurb:"Ultracold neutrons bounce off surfaces like billiard balls and occupy discrete quantum states in Earth's gravity. Their measured lifetime gives two different answers depending on method.",
-      detail:"The ~9-second discrepancy between \u201Cbottle\u201D and \u201Cbeam\u201D experiments remains an open puzzle in physics today.",
+      detail:"The ~9-second discrepancy between “bottle” and “beam” experiments remains an open puzzle in physics today.",
       visual:"Quantum states in a gravitational bottle." },
     "1101": { name:"General Relativity & Statistical Mechanics", img:"10-general-relativity-statistical-mechanics.png",
       blurb:"The Big Bang started hot. The universe has been cooling for 13.8 billion years. Today the cosmic microwave background reaches us at just 2.7 K.",
@@ -743,483 +617,608 @@
       visual:"Cosmic microwave background radiation. The expanding universe is cooling down." },
     "1111": { name:"Theory of Really Everything (TORE)", img:"16-theory-of-really-everything.png",
       blurb:"Black holes radiate. Hawking's 1974 discovery that black holes emit thermal radiation is the clearest hint that all four constants must eventually unite.",
-      detail:"The Bekenstein\u2013Hawking entropy links the thermodynamics of a black hole to the area of its horizon. TORE is not yet found, but black holes are already pointing the way.",
+      detail:"The Bekenstein–Hawking entropy links the thermodynamics of a black hole to the area of its horizon. TORE is not yet found, but black holes are already pointing the way.",
       visual:"This outermost piece contains all others. The assembled puzzle is TORE." },
   };
-  function toggleBitsKey(t){
-    return (t.G?'1':'0') + (t.C?'1':'0') + (t.H?'1':'0') + (t.K?'1':'0');
+  function coordsText(key){
+    const parts = ['G','c⁻¹','h','k_B'];
+    return '(' + parts.map((p,n) => key[n]==='1' ? p : '0').join(', ') + ')';
   }
 
   // ---------------------------------------------------------------------
-  // 2. 4D MATH  (project_4d_to_3d, rotation_4d — ported 1:1)
+  // 2. 4D MATH
   // ---------------------------------------------------------------------
   const AXIS_INDEX = {X:0, Y:1, Z:2, W:3};
-
-  // Perspective projection from viewpoint Q sitting at distance t2 along
-  // `axis`, onto the 3D hyperplane orthogonal to that axis.
-  // The python script only implements axis='W'; extended here by symmetry
-  // so any of the four axes can act as the "viewing" axis.
   function project4Dto3D(v4, t2, axis){
-    const idx = AXIS_INDEX[axis];
-    const w = v4[idx];
-    const lam = t2 / (t2 - w);
-    const out = [];
-    for(let k=0;k<4;k++){ if(k !== idx) out.push(v4[k]*lam); }
-    return out; // 3 coords
+    const idx = AXIS_INDEX[axis], lam = t2 / (t2 - v4[idx]), out = [];
+    for(let k=0;k<4;k++) if(k !== idx) out.push(v4[k]*lam);
+    return out;
+  }
+  const E4 = [[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]];
+  const PLANES = { XY:[0,1], XZ:[0,2], YZ:[1,2], XW:[0,3], YW:[1,3], ZW:[2,3] };
+  function freeU(){
+    const p = state.phi*Math.PI/180, t = state.tau*Math.PI/180;
+    return [Math.cos(p)*Math.cos(t), Math.sin(p)*Math.cos(t), Math.sin(t), 0];
+  }
+  function planeBasis(){
+    if(state.plane === 'FREE') return [freeU(), E4[3]];
+    const [i,j] = PLANES[state.plane]; return [E4[i], E4[j]];
+  }
+  function rotateInPlane(v, a, b, th){
+    let pa=0, pb=0; for(let k=0;k<4;k++){ pa += v[k]*a[k]; pb += v[k]*b[k]; }
+    const c = Math.cos(th), s = Math.sin(th), na = c*pa - s*pb, nb = s*pa + c*pb;
+    return v.map((x,k) => x + (na-pa)*a[k] + (nb-pb)*b[k]);
   }
 
-  const PLANES = {
-    XY:[0,1], XZ:[0,2], YZ:[1,2], XW:[0,3], YW:[1,3], ZW:[2,3]
+  // ---------------------------------------------------------------------
+  // 3. TRACKBALL CAMERA  (same as the Tesseract Explorer)
+  // "Iso" (yaw 60°, pitch 30°) reproduces the previous fixed camera
+  // (matplotlib default elev=30°, azim=-60°) exactly.
+  // ---------------------------------------------------------------------
+  const VB = 640, D2R = Math.PI/180;
+  const CAMS = {
+    iso:   { yaw: 60*D2R, pitch: 30*D2R },
+    front: { yaw: 0,      pitch: 0 },
+    top:   { yaw: 0,      pitch: 78*D2R },
   };
-
-  function rotation4D(theta, plane){
-    const [i,j] = PLANES[plane];
-    const R = [[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]];
-    const c = Math.cos(theta), s = Math.sin(theta);
-    R[i][i]=c; R[j][j]=c; R[i][j]=-s; R[j][i]=s;
-    return R;
+  function camMatrix(yaw, pitch){
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    return [[cy, -sy, 0], [sp*sy, sp*cy, cp], [-cp*sy, -cp*cy, sp]];
   }
-
-  function applyRotation(v4, R){
-    const out = new Array(4);
-    for(let k=0;k<4;k++){
-      out[k] = R[k][0]*v4[0] + R[k][1]*v4[1] + R[k][2]*v4[2] + R[k][3]*v4[3];
-    }
-    return out;
+  function matMul(A, B){ return A.map(r => [0,1,2].map(j => r[0]*B[0][j] + r[1]*B[1][j] + r[2]*B[2][j])); }
+  function orthonormalise(R){
+    const n = v => { const l = Math.hypot(...v) || 1; return v.map(x => x/l); };
+    const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+    const r0 = n(R[0]);
+    const r1 = n(R[1].map((x,k) => x - dot(R[1],r0)*r0[k]));
+    const r2 = [r0[1]*r1[2]-r0[2]*r1[1], r0[2]*r1[0]-r0[0]*r1[2], r0[0]*r1[1]-r0[1]*r1[0]];
+    return dot(r2, R[2]) < 0 ? [r0, r1, r2.map(x => -x)] : [r0, r1, r2];
   }
-
-  // Fixed camera (approximates matplotlib's default mplot3d view: elev=30, azim=-60).
-  // Plain — no extra rotation of any kind. This matches the notebook's own
-  // default orientation, where the G–c⁻¹ edge sits low and the h–k_B edge
-  // sits high, both lying in an X,Y-only plane (Z,W constant along each).
-  const ELEV = 30 * Math.PI/180;
-  const AZIM = -60 * Math.PI/180;
-  function camera3Dto2D(p){
-    const [x,y,z] = p;
-    // rotate around Z (vertical) by azim
-    const x1 =  x*Math.cos(AZIM) + y*Math.sin(AZIM);
-    const y1 = -x*Math.sin(AZIM) + y*Math.cos(AZIM);
-    const z1 =  z;
-    // tilt by elev around the new X axis
-    const y2 = y1*Math.cos(ELEV) - z1*Math.sin(ELEV);
-    const z2 = y1*Math.sin(ELEV) + z1*Math.cos(ELEV);
-    return { sx:x1, sy:z2, depth:y2 };
+  function turnView(R, a, b){
+    const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+    return orthonormalise(matMul([[1,0,0],[0,cb,-sb],[0,sb,cb]], matMul([[ca,0,sa],[0,1,0],[-sa,0,ca]], R)));
+  }
+  const PX_PER_UNIT = ((VB/2 - 46) / 9.5) * 0.8;   // same scale as the previous explorer
+  function toScreen(p){
+    const R = state.R;
+    const sx = R[0][0]*p[0] + R[0][1]*p[1] + R[0][2]*p[2];
+    const sy = R[1][0]*p[0] + R[1][1]*p[1] + R[1][2]*p[2];
+    const d  = R[2][0]*p[0] + R[2][1]*p[1] + R[2][2]*p[2];
+    return { px: VB/2 + sx*PX_PER_UNIT, py: VB/2 - sy*PX_PER_UNIT, depth: d };
   }
 
   // ---------------------------------------------------------------------
-  // 3. FRAME SEQUENCES  (identical construction to the notebook)
+  // 4. FRAMES
   // ---------------------------------------------------------------------
-  function linspace(a,b,n){
-    if(n===1) return [a];
-    const out = new Array(n);
-    const step = (b-a)/(n-1);
-    for(let i=0;i<n;i++) out[i] = a + step*i;
-    return out;
-  }
-
-  const N_POINTS = 100;
-  const VIEWPOINT_START = 6.0; // Viewpoint mode starting t2
-  const X_VALS = linspace(0, N_POINTS, N_POINTS);
-  const A_V = N_POINTS/2;
-  const K_V = -1*VIEWPOINT_START*A_V;
-  const T_VALUES = X_VALS.map(x => K_V/(x - A_V));
-
-  const ANGLES = linspace(0, 360, 37); // rotation frames, degrees
-
-  const ROTATION_T2 = 6.0; // fixed viewpoint used for rotation mode
-  const LIM_VIEWPOINT = 9.5;
-  const LIM_ROTATION = 9.5;
+  function linspace(a,b,n){ const out = [], st = (b-a)/(n-1); for(let i=0;i<n;i++) out.push(a + st*i); return out; }
+  const N_POINTS = 100, VIEWPOINT_START = 6.0;
+  const A_V = N_POINTS/2, K_V = -VIEWPOINT_START*A_V;
+  const T_VALUES = linspace(0, N_POINTS, N_POINTS).map(x => K_V/(x - A_V));
+  const ROTATION_T2 = 6.0;
+  const SPREAD_MAX = 3.0;  // how far the cells move apart at "Spread"
+  // TORE, the outermost piece, is drawn see-through (45 % opaque) when
+  // spread so the pieces behind it stay visible
+  let TORE_ALPHA = 0.45;
 
   // ---------------------------------------------------------------------
-  // 4. SVG SCENE SETUP
+  // 5. STATE
   // ---------------------------------------------------------------------
-  const svgNS = "http://www.w3.org/2000/svg";
-  const svg = document.getElementById('stage-svg');
-  const VB = 640;
-  svg.setAttribute('viewBox', `0 0 ${VB} ${VB}`);
-
-  const defs = document.createElementNS(svgNS,'defs');
-  const glow = document.createElementNS(svgNS,'filter');
-  glow.setAttribute('id','glow');
-  glow.setAttribute('x','-60%'); glow.setAttribute('y','-60%');
-  glow.setAttribute('width','220%'); glow.setAttribute('height','220%');
-  glow.innerHTML = '<feGaussianBlur stdDeviation="3.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>';
-  defs.appendChild(glow);
-  svg.appendChild(defs);
-
-  const gEdges = document.createElementNS(svgNS,'g');
-  const gPoints = document.createElementNS(svgNS,'g');
-  const gLabels = document.createElementNS(svgNS,'g');
-  svg.appendChild(gEdges); svg.appendChild(gPoints); svg.appendChild(gLabels);
-
-  const lineEls = EDGES.map((e,k) => {
-    const l = document.createElementNS(svgNS,'line');
-    l.setAttribute('stroke', GRAY_EDGE);
-    l.setAttribute('stroke-width', 1.6);
-    l.setAttribute('stroke-opacity', 0.85);
-    l.setAttribute('stroke-linecap','round');
-    gEdges.appendChild(l);
-    return l;
-  });
-
-  const pointEls = VERT4D.map(() => {
-    const c = document.createElementNS(svgNS,'circle');
-    c.setAttribute('r', 5);
-    c.setAttribute('fill', '#f2efe9');
-    c.setAttribute('filter','url(#glow)');
-    gPoints.appendChild(c);
-    return c;
-  });
-
-  // Generous invisible hit targets, one per vertex — clicking one while
-  // paused opens the theory modal for whichever cell is currently
-  // highlighted (only meaningful when that vertex is part of it).
-  const gHits = document.createElementNS(svgNS,'g');
-  svg.appendChild(gHits);
-  const hitEls = VERT4D.map((v, i) => {
-    const c = document.createElementNS(svgNS,'circle');
-    c.setAttribute('r', 16);
-    c.setAttribute('fill', 'transparent');
-    c.setAttribute('class', 'vertex-hit');
-    c.addEventListener('click', (e) => {
-      if(!state.playing){
-        const active = new Set(activeVertexIndices(state.toggles));
-        if(active.has(i)){
-          e.stopPropagation();
-          openTheoryModal();
-        }
-        // clicking a non-active vertex while paused: let it bubble to
-        // canvas-wrap -> resume playback, same as tapping empty canvas
-      }
-      // while playing, let the click bubble up to canvas-wrap -> pause
-    });
-    gHits.appendChild(c);
-    return c;
-  });
-
-  const labelEls = [];
-  const labelHasContent = [false,false,false,false,false,false,false,false];
-
-  function setLabelContent(i, spec){
-    const t = labelEls[i];
-    while(t.firstChild) t.removeChild(t.firstChild);
-    if(!spec){ labelHasContent[i] = false; return; }
-    labelHasContent[i] = true;
-    const base = document.createElementNS(svgNS,'tspan');
-    base.textContent = spec.base;
-    t.appendChild(base);
-    if(spec.sub){
-      const s = document.createElementNS(svgNS,'tspan');
-      s.textContent = spec.sub;
-      s.setAttribute('dy','0.25em');
-      s.setAttribute('font-size','72%');
-      t.appendChild(s);
-    }
-    if(spec.sup){
-      const s = document.createElementNS(svgNS,'tspan');
-      s.textContent = spec.sup;
-      s.setAttribute('dy','-0.45em');
-      s.setAttribute('font-size','72%');
-      t.appendChild(s);
-    }
-  }
-
-  for(let i=0;i<8;i++){
-    const t = document.createElementNS(svgNS,'text');
-    t.setAttribute('class','vlabel');
-    t.setAttribute('text-anchor','start');
-    gLabels.appendChild(t);
-    labelEls.push(t);
-  }
-
-  function applyLabelSet(mode){
-    const specs = labelSetForMode(mode);
-    specs.forEach((spec,i) => setLabelContent(i, spec));
-  }
-
-  // ---------------------------------------------------------------------
-  // 5. RENDER
-  // ---------------------------------------------------------------------
-  const theoryNameEl = document.getElementById('cell-theory-name');
-
-  const FIT_SCALE = 0.8; // shrink the projected scene so it sits comfortably inside the canvas
-  function worldToScreen(sx, sy, lim){
-    const scale = ((VB/2 - 46) / lim) * FIT_SCALE;
-    return { px: VB/2 + sx*scale, py: VB/2 - sy*scale };
-  }
-
-  function render(){
-    const mode = state.mode;
-    let vertsFor3D = VERT4D;
-    let t2, axis, lim, plane=state.plane;
-
-    if(mode === 'rotation'){
-      const theta = ANGLES[state.frame] * Math.PI/180;
-      const R = rotation4D(theta, plane);
-      vertsFor3D = VERT4D.map(v => applyRotation(v, R));
-      t2 = ROTATION_T2; axis = 'W'; lim = LIM_ROTATION;
-    } else {
-      t2 = T_VALUES[state.frame]; axis = state.axis; lim = LIM_VIEWPOINT;
-    }
-
-    const proj3 = vertsFor3D.map(v => project4Dto3D(v, t2, axis));
-    const cam = proj3.map(camera3Dto2D);
-    const screen = cam.map(p => worldToScreen(p.sx, p.sy, lim));
-
-    const active = new Set(activeVertexIndices(state.toggles));
-
-    EDGES.forEach((e,k) => {
-      const [i,j] = e;
-      lineEls[k].setAttribute('x1', screen[i].px);
-      lineEls[k].setAttribute('y1', screen[i].py);
-      lineEls[k].setAttribute('x2', screen[j].px);
-      lineEls[k].setAttribute('y2', screen[j].py);
-      const isActive = active.has(i) && active.has(j);
-      lineEls[k].setAttribute('stroke', isActive ? GOLD : GRAY_EDGE);
-      lineEls[k].setAttribute('stroke-opacity', isActive ? 0.95 : 0.35);
-      lineEls[k].setAttribute('stroke-width', isActive ? 2.2 : 1.4);
-    });
-
-    const depths = cam.map(c => c.depth);
-    const dMin = Math.min(...depths), dMax = Math.max(...depths);
-    const dRange = (dMax - dMin) || 1;
-
-    screen.forEach((s,i) => {
-      pointEls[i].setAttribute('cx', s.px);
-      pointEls[i].setAttribute('cy', s.py);
-      const t = (depths[i]-dMin)/dRange; // 0 far .. 1 near
-      const isActive = active.has(i);
-      pointEls[i].setAttribute('r', (isActive ? 4.2 : 3.5) + t*0.45);
-      pointEls[i].setAttribute('fill-opacity', 0.55 + t*0.45);
-      pointEls[i].setAttribute('fill', isActive ? GOLD : '#f2efe9');
-
-      hitEls[i].setAttribute('cx', s.px);
-      hitEls[i].setAttribute('cy', s.py);
-
-      const off = 12;
-      labelEls[i].setAttribute('x', s.px + off);
-      labelEls[i].setAttribute('y', s.py - off*0.5);
-      labelEls[i].style.display = (labelHasContent[i] && state.showLabels) ? '' : 'none';
-    });
-
-    // toggle buttons + theory name readout
-    document.querySelectorAll('.cell-toggle-btn').forEach(btn => {
-      btn.classList.toggle('active', !!state.toggles[btn.dataset.const]);
-    });
-    const theory = THEORY_BY_BITS[toggleBitsKey(state.toggles)];
-    theoryNameEl.textContent = theory ? theory.name : '';
-  }
-
-  // ---------------------------------------------------------------------
-  // 6. STATE + CONTROLS
-  // ---------------------------------------------------------------------
+  function load(k, f){ try{ return localStorage.getItem(k) || f; }catch(e){ return f; } }
+  function save(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
   const state = {
-    mode: 'rotation',
-    axis: 'W',
-    plane: 'XY',
-    frame: 0,
-    playing: false,
-    speed: 200,
-    showLabels: true,
-    toggles: { G:false, C:false, H:false, K:false }, // starts at 0000 = Newtonian Mechanics
+    mode:'rotation', axis:'W', plane:'XY', phi:45, tau:20,
+    theta:0, frame:0, playing:false, dir:1, speed:200,
+    showLabels:true, cycle:true,
+    theme: load('hcop-theme', 'dark'),
+    cam:'iso', camPreset:'iso', R: camMatrix(CAMS.iso.yaw, CAMS.iso.pitch),
+    zoom:1, panX:0, panY:0,
+    spread:0,                                  // 0 = assembled, 1 = spread (light theme only)
+    toggles:{ G:false, C:false, H:false, K:false },
   };
 
+  // ---------------------------------------------------------------------
+  // 6. SVG SCENE
+  // ---------------------------------------------------------------------
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById('stage-svg');
+  const mk = (tag, parent, attrs) => { const e = document.createElementNS(NS, tag); if(attrs) for(const k in attrs) e.setAttribute(k, attrs[k]); if(parent) parent.appendChild(e); return e; };
 
-  let timer = null;
-  let direction = 1; // for back-and-forth ping-pong playback
-  let cycleTimer = null;
-  const CYCLE_INTERVAL = 2500; // ms between auto-advancing to the next G/c^-1/h/k_B combination
+  const defs = mk('defs', svg);
+  defs.innerHTML = '<filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+  // little 3D spheres: one radial gradient per constant (highlight top-left)
+  function buildSphereGradients(){
+    const pal = COLORS[state.theme];
+    defs.querySelectorAll('.sph').forEach(e => e.remove());
+    CONSTS.forEach(k => {
+      const g = mk('radialGradient', defs, { id:'sph-'+k, class:'sph', cx:'35%', cy:'32%', r:'70%', fx:'30%', fy:'26%' });
+      const c = hexToRgb(pal[k]);
+      const shade = rgbToHex(c.map(v => v*0.55)), hi = rgbToHex(c.map(v => v + (255-v)*0.65));
+      [['0%', hi], ['38%', pal[k]], ['100%', shade]].forEach(([o,col]) => mk('stop', g, { offset:o, 'stop-color':col }));
+    });
+  }
+  const gView   = mk('g', svg);
+  const gCells  = mk('g', gView);   // 16 cell groups (faces; in spread mode also their edges + balls)
+  const gEdges  = mk('g', gView);   // assembled: the 24 edges of the 16-cell
+  const gPoints = mk('g', gView);   // assembled: the 8 vertices
+  const gLabels = mk('g', gView);
 
-  function frameCount(){
-    return state.mode === 'rotation' ? ANGLES.length : T_VALUES.length;
+  // per-cell elements
+  const CELLS = CELL_KEYS.map(key => {
+    const g = mk('g', gCells, { class:'piece' }); g.dataset.cell = key;
+    const faces = FACES.map(() => { const p = mk('polygon', g, { 'stroke-linejoin':'round' }); p.dataset.cell = key; return p; });
+    const edges = CELL_EDGES.map(() => mk('line', g, { 'stroke-linecap':'round', 'vector-effect':'non-scaling-stroke' }));
+    const balls = [0,1,2,3].map(() => { const c = mk('circle', g); c.dataset.cell = key; return c; });
+    return { key, verts: cellVerts(key), g, faces, edges, balls };
+  });
+  const edgeEls = EDGES.map(() => mk('line', gEdges, { 'stroke-linecap':'round', 'vector-effect':'non-scaling-stroke' }));
+  const pointEls = VERT4D.map(() => mk('circle', gPoints));
+  const labelEls = CONSTS.map(k => {
+    const t = mk('text', gLabels, { class:'clabel', 'text-anchor':'middle' });
+    if(k === 'C'){ t.innerHTML = '<tspan>c</tspan><tspan dy="-0.45em" font-size="68%">−1</tspan>'; }
+    else if(k === 'K'){ t.innerHTML = '<tspan>k</tspan><tspan dy="0.3em" font-size="68%">B</tspan>'; }
+    else t.textContent = CONST_INFO[k].sym;
+    return t;
+  });
+
+  // ---------------------------------------------------------------------
+  // 7. RENDER
+  // ---------------------------------------------------------------------
+  function render(){
+    const pal = COLORS[state.theme], light = state.theme === 'light';
+    let verts = VERT4D, t2, axis;
+    if(state.mode === 'rotation'){
+      const [a,b] = planeBasis();
+      verts = VERT4D.map(v => rotateInPlane(v, a, b, state.theta*D2R));
+      t2 = ROTATION_T2; axis = 'W';
+    } else { t2 = T_VALUES[state.frame]; axis = state.axis; }
+    const P3 = verts.map(v => project4Dto3D(v, t2, axis));
+    const S = P3.map(toScreen);
+    const dMin = Math.min(...S.map(s => s.depth)), dMax = Math.max(...S.map(s => s.depth));
+    const near = d => (d - dMin) / ((dMax - dMin) || 1);
+    const P3d = i => S[i].depth;
+    const selKey = cellKey(state.toggles);
+    const spread = light ? state.spread : 0;
+    const spreading = spread > 0.001;
+
+    // cells
+    const order = [];
+    CELLS.forEach(c => {
+      const col = cellColor(c.key), sel = c.key === selKey;
+      // explode: move the whole cell outward along its own 3D centroid
+      const cen = [0,1,2].map(k => c.verts.reduce((s,i) => s + P3[i][k], 0) / 4);
+      // pieces move apart along their centroid, shrink a little so gaps open,
+      // and the whole scene zooms out so the spread puzzle stays in frame
+      const grow = 1 + spread * SPREAD_MAX, shrink = 1 - 0.4 * spread, fit = 1 / (1 + 1.7 * spread);
+      const pts = c.verts.map(i => toScreen([0,1,2].map(k => (cen[k]*grow + (P3[i][k]-cen[k])*shrink) * fit)));
+      const faceOrder = FACES.map((f,n) => n).sort((a,b) =>
+        FACES[a].reduce((s,i) => s + pts[i].depth, 0) - FACES[b].reduce((s,i) => s + pts[i].depth, 0));
+      faceOrder.forEach(n => {
+        const f = FACES[n], el = c.faces[n];
+        el.setAttribute('points', f.map(i => `${pts[i].px.toFixed(1)},${pts[i].py.toFixed(1)}`).join(' '));
+        el.setAttribute('fill', col);
+        el.setAttribute('fill-opacity', spreading
+          ? (c.key === '1111' ? TORE_ALPHA : (sel ? 0.95 : 0.88))
+          : (sel ? (light ? 0.42 : 0.38) : 0.0));
+        el.setAttribute('stroke', 'none');
+        c.g.appendChild(el);
+      });
+      CELL_EDGES.forEach(([i,j], n) => {
+        const e = c.edges[n];
+        e.style.display = spreading ? '' : 'none';
+        e.setAttribute('x1', pts[i].px); e.setAttribute('y1', pts[i].py);
+        e.setAttribute('x2', pts[j].px); e.setAttribute('y2', pts[j].py);
+        e.setAttribute('stroke', pal.edge); e.setAttribute('stroke-width', sel ? 2.6 : 1.3);
+        c.g.appendChild(e);
+      });
+      c.balls.forEach((b, n) => {
+        const vi = c.verts[n];
+        b.style.display = spreading ? '' : 'none';
+        b.setAttribute('cx', pts[n].px); b.setAttribute('cy', pts[n].py);
+        b.setAttribute('r', (sel ? 4.6 : 3.4) * (0.85 + 0.3*near(P3d(vi))));
+        b.setAttribute('fill', `url(#sph-${VERTEX_CONST[vi]})`);
+        b.removeAttribute('stroke');
+        c.g.appendChild(b);
+      });
+      c.depth = pts.reduce((s,p) => s + p.depth, 0) / 4;
+      order.push(c);
+    });
+    // back to front; the selected cell last when assembled so it sits on top
+    order.sort((a,b) => a.depth - b.depth);
+    if(!spreading){ const i = order.findIndex(c => c.key === selKey); order.push(order.splice(i,1)[0]); }
+    order.forEach(c => gCells.appendChild(c.g));
+
+    // assembled edges + vertices
+    gEdges.style.display = spreading ? 'none' : '';
+    gPoints.style.display = spreading ? 'none' : '';
+    const selSet = new Set(cellVerts(selKey));
+    const eOrder = EDGES.map((e,k) => k).sort((p,q) => (S[EDGES[p][0]].depth + S[EDGES[p][1]].depth) - (S[EDGES[q][0]].depth + S[EDGES[q][1]].depth));
+    eOrder.forEach(k => {
+      const [i,j] = EDGES[k], el = edgeEls[k], on = selSet.has(i) && selSet.has(j);
+      const t = (near(S[i].depth) + near(S[j].depth)) / 2;
+      el.setAttribute('x1', S[i].px); el.setAttribute('y1', S[i].py);
+      el.setAttribute('x2', S[j].px); el.setAttribute('y2', S[j].py);
+      el.setAttribute('stroke', on ? pal.edge : pal.edgeDim);
+      el.setAttribute('stroke-width', on ? (light ? 3.2 : 2.4) : (1.2 + t*0.6));
+      el.setAttribute('stroke-opacity', on ? 0.95 : (0.45 + t*0.4));
+      gEdges.appendChild(el);
+    });
+    const pOrder = S.map((s,i) => i).sort((a,b) => S[a].depth - S[b].depth);
+    pOrder.forEach(i => {
+      const el = pointEls[i], t = near(S[i].depth), sel = selSet.has(i);
+      el.setAttribute('cx', S[i].px); el.setAttribute('cy', S[i].py);
+      el.setAttribute('r', (sel ? 6 : 4.2) + t*2.6);
+      el.setAttribute('fill', `url(#sph-${VERTEX_CONST[i]})`);
+      el.setAttribute('fill-opacity', sel ? 1 : 0.6 + t*0.35);
+      el.removeAttribute('filter'); el.removeAttribute('stroke');
+      gPoints.appendChild(el);
+    });
+
+    // constant labels next to the "on" vertex of each pair, pushed outward;
+    // hidden as soon as the cells are spread apart
+    const cx = S.reduce((s,p) => s + p.px, 0) / 8, cy = S.reduce((s,p) => s + p.py, 0) / 8;
+    CONSTS.forEach((k,n) => {
+      const s = S[PAIR[k].on], el = labelEls[n];
+      const dx = s.px - cx, dy = s.py - cy, L = Math.hypot(dx,dy) || 1;
+      el.setAttribute('x', s.px + dx/L*30); el.setAttribute('y', s.py + dy/L*30 + 7);
+      el.setAttribute('fill', pal[k]);
+      el.style.display = (state.showLabels && !spreading) ? '' : 'none';
+    });
+
+    updateToggleUI();
   }
 
-  function toggleBitsToInt(t){ return (t.G?8:0) + (t.C?4:0) + (t.H?2:0) + (t.K?1:0); }
-  function intToToggleBits(n){ return { G:!!(n&8), C:!!(n&4), H:!!(n&2), K:!!(n&1) }; }
+  function applyView(){
+    gView.setAttribute('transform', `translate(${VB/2 + state.panX} ${VB/2 + state.panY}) scale(${state.zoom}) translate(${-VB/2} ${-VB/2})`);
+  }
 
+  // ---------------------------------------------------------------------
+  // 8. SWITCHES + THEORY
+  // ---------------------------------------------------------------------
+  const togglesEl = document.getElementById('const-toggles');
+  CONSTS.forEach(k => {
+    const b = document.createElement('button');
+    b.className = 'ct'; b.dataset.const = k;
+    b.innerHTML = `<span class="trk"><span class="knb"></span></span><span class="txt"><span class="sym">${CONST_INFO[k].html}</span><span class="word">${CONST_INFO[k].word}</span></span>`;
+    togglesEl.appendChild(b);
+  });
+  togglesEl.addEventListener('click', e => {
+    const b = e.target.closest('.ct'); if(!b) return;
+    stopCycle();
+    state.toggles[b.dataset.const] = !state.toggles[b.dataset.const];
+    render();
+  });
+  function updateToggleUI(){
+    const pal = COLORS[state.theme];
+    document.querySelectorAll('.ct').forEach(b => {
+      b.style.setProperty('--c', pal[b.dataset.const]);
+      b.classList.toggle('on', !!state.toggles[b.dataset.const]);
+    });
+    const key = cellKey(state.toggles), t = THEORY_BY_BITS[key];
+    document.getElementById('theory-link').innerHTML =
+      `<span class="dot" style="background:${cellColor(key)}"></span><span>${t.name}</span><span class="i">i</span>`;
+  }
+  function selectCell(key){
+    stopCycle();
+    CONSTS.forEach((k,n) => state.toggles[k] = key[n] === '1');
+    render();
+  }
+
+  // auto-cycling through the 16 cells (stops at the first manual choice)
+  let cycleTimer = null;
   function stopCycle(){
     if(cycleTimer){ clearInterval(cycleTimer); cycleTimer = null; }
+    state.cycle = false; document.getElementById('cycle-toggle').checked = false;
   }
   function startCycle(){
-    stopCycle();
+    if(cycleTimer) clearInterval(cycleTimer);
+    state.cycle = true; document.getElementById('cycle-toggle').checked = true;
     cycleTimer = setInterval(() => {
-      const n = (toggleBitsToInt(state.toggles) + 1) % 16;
-      state.toggles = intToToggleBits(n);
+      const n = (parseInt(cellKey(state.toggles), 2) + 1) % 16;
+      CONSTS.forEach((k,i) => state.toggles[k] = !!(n & (8 >> i)));
       render();
-    }, CYCLE_INTERVAL);
+    }, 2500);
   }
-
-  function stopPlayback(){
-    state.playing = false;
-    if(timer){ clearInterval(timer); timer = null; }
+  document.getElementById('cycle-toggle').addEventListener('change', e => { e.target.checked ? startCycle() : stopCycle(); });
+  // Any other interaction (play/pause, rotating, sliders, buttons, keys)
+  // stops the automatic cycling; only the "Cycle" switch turns it back on.
+  ['pointerdown','keydown','wheel'].forEach(ev => document.addEventListener(ev, e => {
+    if(!cycleTimer) return;
+    if(e.target && e.target.closest && e.target.closest('#cycle-toggle, .switch:has(#cycle-toggle)')) return;
     stopCycle();
-    document.getElementById('play-label').textContent = 'Play';
-    document.getElementById('play-icon').innerHTML = '<path d="M4 2l10 6-10 6z"/>';
-  }
+  }, { capture:true, passive:true }));
 
-  function startPlayback(){
-    state.playing = true;
-    document.getElementById('play-label').textContent = 'Pause';
-    document.getElementById('play-icon').innerHTML = '<rect x="3" y="2" width="4" height="12"/><rect x="9" y="2" width="4" height="12"/>';
-    if(timer) clearInterval(timer);
-    timer = setInterval(() => {
-      const n = frameCount();
-      let f = state.frame + direction;
-      if(f >= n-1){ f = n-1; direction = -1; }
-      if(f <= 0){ f = 0; direction = 1; }
-      state.frame = f;
-      syncScrubber();
-      render();
-    }, state.speed);
- //   startCycle(); uncomment to activate the auto-iteration every time Play is pressed:
+  // ---------------------------------------------------------------------
+  // 9. LOOK
+  // ---------------------------------------------------------------------
+  function applyLook(){
+    document.documentElement.setAttribute('data-theme', state.theme);
+    document.querySelectorAll('#theme-seg button').forEach(b => b.classList.toggle('active', b.dataset.theme === state.theme));
+    const pal = COLORS[state.theme];
+    document.getElementById('legend').innerHTML = `<span class="title">Vertex color:</span>` +
+      CONSTS.map(k => `<div class="item"><span class="sw" style="background:${pal[k]};width:10px;height:10px;border-radius:50%"></span>${CONST_INFO[k].html}</div>`).join('');
+    if(state.theme === 'dark'){ state.spread = 0; document.getElementById('spread').value = 0; }
+    buildSphereGradients();
+    save('hcop-theme', state.theme);
   }
+  document.getElementById('theme-seg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-theme]'); if(!b) return;
+    state.theme = b.dataset.theme; applyLook(); render();
+  });
+  document.getElementById('spread').addEventListener('input', e => {
+    state.spread = parseInt(e.target.value, 10) / 100; render();
+  });
 
-  function togglePlay(){
-    if(state.playing) stopPlayback(); else startPlayback();
+  // ---------------------------------------------------------------------
+  // 10. PLAYBACK  (forward / backward, as in the Tesseract Explorer)
+  // ---------------------------------------------------------------------
+  let rafId = null, lastT = null, acc = 0;
+  const degPerSec = () => 10 * 1000 / state.speed;
+  function updateSpeedLabel(){
+    document.getElementById('speed-val').textContent = state.mode === 'rotation'
+      ? `${degPerSec().toFixed(0)}°/s` : `${(1000/state.speed).toFixed(1)} fps`;
   }
-
+  function tick(now){
+    if(!state.playing){ rafId = null; return; }
+    if(lastT === null) lastT = now;
+    const dt = Math.min(100, now - lastT); lastT = now;
+    if(state.mode === 'rotation'){
+      state.theta = (((state.theta + state.dir*degPerSec()*dt/1000) % 360) + 360) % 360;
+    } else {
+      acc += dt;
+      while(acc >= state.speed){
+        acc -= state.speed;
+        let f = state.frame + state.dir;
+        if(f >= T_VALUES.length-1){ f = T_VALUES.length-1; state.dir = -1; setPlayUI(); }
+        if(f <= 0){ f = 0; state.dir = 1; setPlayUI(); }
+        state.frame = f;
+      }
+    }
+    syncScrubber(); render();
+    rafId = requestAnimationFrame(tick);
+  }
+  const ICON_FWD = '<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>';
+  const ICON_BACK = '<svg viewBox="0 0 16 16"><path d="M12 2L2 8l10 6z"/></svg>';
+  const ICON_PAUSE = '<svg viewBox="0 0 16 16"><rect x="3" y="2" width="4" height="12"/><rect x="9" y="2" width="4" height="12"/></svg>';
+  function setPlayUI(){
+    const fwd = state.playing && state.dir > 0, bwd = state.playing && state.dir < 0;
+    const bB = document.getElementById('btn-back'), bP = document.getElementById('btn-play');
+    bB.innerHTML = bwd ? `${ICON_PAUSE}<span>Pause</span>` : `<span>Back</span>${ICON_BACK}`;
+    bP.innerHTML = fwd ? `${ICON_PAUSE}<span>Pause</span>` : `${ICON_FWD}<span>Play</span>`;
+    bB.classList.toggle('running', bwd); bP.classList.toggle('running', fwd);
+    document.getElementById('btn-spin').textContent = state.playing ? 'Stop' : (state.mode === 'rotation' ? 'Spin in 4D' : 'Play');
+  }
+  function stopPlayback(){ state.playing = false; setPlayUI(); }
+  function startPlayback(dir){
+    if(dir) state.dir = dir;
+    state.playing = true; lastT = null; acc = 0; setPlayUI();
+    if(!rafId) rafId = requestAnimationFrame(tick);
+  }
+  function playDir(dir){ if(state.playing && state.dir === dir) stopPlayback(); else startPlayback(dir); }
+  function togglePlay(){ state.playing ? stopPlayback() : startPlayback(); }
   function syncScrubber(){
-    const scrub = document.getElementById('scrubber');
-    scrub.max = frameCount()-1;
-    scrub.value = state.frame;
-    document.getElementById('scrub-current').textContent = `frame ${state.frame}`;
-    document.getElementById('scrub-total').textContent = `/ ${frameCount()-1}`;
+    const sc = document.getElementById('scrubber');
+    if(state.mode === 'rotation'){
+      sc.max = 360; sc.value = Math.round(state.theta);
+      document.getElementById('scrub-current').textContent = `θ = ${Math.round(state.theta)}°`;
+      document.getElementById('scrub-total').textContent = '/ 360°';
+    } else {
+      sc.max = T_VALUES.length-1; sc.value = state.frame;
+      document.getElementById('scrub-current').textContent = `frame ${state.frame}`;
+      document.getElementById('scrub-total').textContent = `/ ${T_VALUES.length-1}`;
+      document.getElementById('vp-dist').textContent = `Viewpoint distance = ${T_VALUES[state.frame].toFixed(2)} along ${state.axis}`;
+    }
+    document.getElementById('vp-dist').classList.toggle('visible', state.mode === 'viewpoint');
   }
+  function step(d){
+    stopPlayback();
+    if(state.mode === 'rotation') state.theta = (state.theta + d*10 + 360) % 360;
+    else state.frame = Math.max(0, Math.min(T_VALUES.length-1, state.frame + d));
+    syncScrubber(); render();
+  }
+  document.getElementById('btn-play').addEventListener('click', () => playDir(1));
+  document.getElementById('btn-back').addEventListener('click', () => playDir(-1));
+  document.getElementById('btn-prev').addEventListener('click', () => step(-1));
+  document.getElementById('btn-next').addEventListener('click', () => step(1));
+  document.getElementById('btn-spin').addEventListener('click', e => { e.stopPropagation(); togglePlay(); });
+  document.getElementById('btn-spin').addEventListener('pointerdown', e => e.stopPropagation());
+  document.getElementById('scrubber').addEventListener('input', e => {
+    stopPlayback();
+    const v = parseInt(e.target.value, 10);
+    if(state.mode === 'rotation') state.theta = v; else state.frame = v;
+    syncScrubber(); render();
+  });
+  document.getElementById('speed').addEventListener('input', e => { state.speed = parseInt(e.target.value, 10); updateSpeedLabel(); });
+  document.getElementById('labels-toggle').addEventListener('change', e => { state.showLabels = e.target.checked; render(); });
 
+  // ---------------------------------------------------------------------
+  // 11. VIEW / PLANE CONTROLS
+  // ---------------------------------------------------------------------
+  const fmtVec = u => '(' + u.slice(0,3).map(x => x.toFixed(2)).join(', ') + ', 0)';
+  function updatePlaneUI(){
+    document.getElementById('free-ctrl').classList.toggle('visible', state.plane === 'FREE');
+    document.getElementById('phi-val').textContent = `${state.phi}°`;
+    document.getElementById('tau-val').textContent = `${state.tau}°`;
+    document.getElementById('uvec').textContent = `u = ${fmtVec(freeU())}`;
+    const h = document.getElementById('plane-hint');
+    if(state.plane === 'FREE') h.innerHTML = 'Every 4D rotation turns things inside one plane. Here the plane is spanned by <b>w</b> and a direction <b>u</b> you choose in ordinary space.';
+    else if(state.plane.includes('W')) h.innerHTML = `Turning through the fourth dimension: the inner and outer tetrahedra swap places as the 16‑cell turns in the <b>${state.plane[0].toLowerCase()}</b>–<b>w</b> plane.`;
+    else h.innerHTML = `${state.plane} looks like an ordinary 3D spin — w is not involved, so the inner and outer tetrahedra keep their roles.`;
+  }
+  function updateAxisHint(){
+    document.getElementById('axis-hint').innerHTML = `Move the viewpoint along axis <b>${state.axis}</b> toward the hyperplane. The 16‑cell swells and turns inside‑out as the viewer passes through it.`;
+  }
   function setMode(mode){
     stopPlayback();
-    state.mode = mode;
-    state.frame = 0;
-    direction = 1;
-
+    state.mode = mode; state.frame = 0; state.theta = 0; state.dir = 1;
     document.querySelectorAll('#mode-seg button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
     document.getElementById('axis-picker').style.display = mode === 'viewpoint' ? 'block' : 'none';
     document.getElementById('plane-picker').style.display = mode === 'rotation' ? 'block' : 'none';
-
-    applyLabelSet(mode);
-    syncScrubber();
-    render();
-    startPlayback(); // motion starts immediately on entering either mode
+    updateSpeedLabel(); syncScrubber(); render(); startPlayback();
   }
-
-  document.getElementById('mode-seg').addEventListener('click', e => {
-    const btn = e.target.closest('button[data-mode]');
-    if(btn) setMode(btn.dataset.mode);
-  });
-
+  document.getElementById('mode-seg').addEventListener('click', e => { const b = e.target.closest('button[data-mode]'); if(b) setMode(b.dataset.mode); });
   document.getElementById('axis-btns').addEventListener('click', e => {
-    const chip = e.target.closest('.chip[data-axis]');
-    if(!chip) return;
-    document.querySelectorAll('#axis-btns .chip').forEach(c => c.classList.remove('active'));
-    chip.classList.add('active');
-    state.axis = chip.dataset.axis;
-    render();
+    const c = e.target.closest('.chip[data-axis]'); if(!c) return;
+    document.querySelectorAll('#axis-btns .chip').forEach(x => x.classList.toggle('active', x === c));
+    state.axis = c.dataset.axis; updateAxisHint(); syncScrubber(); render();
   });
-
   document.getElementById('plane-btns').addEventListener('click', e => {
-    const chip = e.target.closest('.chip[data-plane]');
-    if(!chip) return;
-    document.querySelectorAll('#plane-btns .chip').forEach(c => c.classList.remove('active'));
-    chip.classList.add('active');
-    state.plane = chip.dataset.plane;
-    state.frame = 0;
-    syncScrubber();
-    render();
-    startPlayback();
+    const c = e.target.closest('.chip[data-plane]'); if(!c) return;
+    document.querySelectorAll('#plane-btns .chip').forEach(x => x.classList.toggle('active', x === c));
+    state.plane = c.dataset.plane; state.theta = 0;
+    updatePlaneUI(); syncScrubber(); render(); startPlayback();
   });
-
-  document.getElementById('btn-play').addEventListener('click', togglePlay);
-
-  // Tap/click anywhere on the canvas toggles play/pause — works the same
-  // for touch (tap) and desktop (mouse click). Vertex hit targets
-  // stopPropagation when paused and part of the active cell (see gHits
-  // above), so clicking one opens the theory modal instead of resuming.
-  document.querySelector('.canvas-wrap').addEventListener('click', togglePlay);
-
-  // Manual G/c^-1/h/k_B toggle — takes over from auto-cycling immediately,
-  // regardless of play/pause state.
-  document.getElementById('cell-toggles').addEventListener('click', e => {
-    const btn = e.target.closest('.cell-toggle-btn');
-    if(!btn) return;
-    stopCycle();
-    const key = btn.dataset.const;
-    state.toggles[key] = !state.toggles[key];
-    render();
-  });
+  ['phi','tau'].forEach(id => document.getElementById(id).addEventListener('input', e => { state[id] = parseInt(e.target.value, 10); updatePlaneUI(); render(); }));
 
   // ---------------------------------------------------------------------
-  // Theory modal
+  // 12. GESTURES  (turn / zoom / move view, as in the Tesseract Explorer)
+  // tap on empty canvas: play/pause; tap a piece while spread: pick that cell
   // ---------------------------------------------------------------------
-  const theoryOverlay = document.getElementById('theory-overlay');
-  const theoryImg = document.getElementById('theory-img');
-  const theoryNameField = document.getElementById('theory-name');
-  const theoryBlurb = document.getElementById('theory-blurb');
-  const theoryDetailP = document.getElementById('theory-detail-p');
-  const theoryVisualNote = document.getElementById('theory-visual-note');
-
-  function formatSubscripts(str){
-    return str.replace(/k_B/g, 'k<sub>B</sub>');
+  const wrap = document.getElementById('canvas-wrap');
+  const recentreBtn = document.getElementById('btn-recentre');
+  const pointers = new Map();
+  let gesture = null;
+  const ZMIN = 0.5, ZMAX = 4, ORBIT_SPEED = 0.008;
+  const svgScale = () => VB / wrap.getBoundingClientRect().width;
+  const clampZoom = z => Math.max(ZMIN, Math.min(ZMAX, z));
+  function clampPan(){ const l = VB*0.45*Math.max(1, state.zoom); state.panX = Math.max(-l, Math.min(l, state.panX)); state.panY = Math.max(-l, Math.min(l, state.panY)); }
+  function updateRecentre(){
+    const centred = Math.abs(state.zoom-1) < 0.01 && Math.abs(state.panX) < 0.5 && Math.abs(state.panY) < 0.5 && state.cam !== null;
+    recentreBtn.classList.toggle('hidden', centred);
   }
+  function viewChanged(){ clampPan(); applyView(); updateRecentre(); }
+  function localPoint(x, y){ const r = wrap.getBoundingClientRect(), s = svgScale(); return { x:(x - r.left)*s - VB/2, y:(y - r.top)*s - VB/2 }; }
+  function twoFinger(){ const [a,b] = [...pointers.values()]; return { mid: localPoint((a.x+b.x)/2, (a.y+b.y)/2), dist: Math.max(1, Math.hypot(a.x-b.x, a.y-b.y)) }; }
+  function setCamChipsActive(name){ document.querySelectorAll('#cam-btns .chip').forEach(c => c.classList.toggle('active', c.dataset.cam === name)); }
 
+  wrap.addEventListener('contextmenu', e => e.preventDefault());
+  wrap.addEventListener('pointerdown', e => {
+    if(e.target.closest('.overlay-btn')) return;
+    wrap.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(pointers.size === 1){
+      const pan = e.pointerType === 'mouse' && (e.ctrlKey || e.metaKey || e.button === 2);
+      gesture = { kind: pan ? 'pan' : 'orbit', moved:false, target:e.target, lastX:e.clientX, lastY:e.clientY, startX:e.clientX, startY:e.clientY };
+    } else if(pointers.size === 2){
+      const t = twoFinger();
+      gesture = { kind:'pinch', moved:true, mid0:t.mid, dist0:t.dist, zoom0:state.zoom, panX0:state.panX, panY0:state.panY };
+    }
+  });
+  wrap.addEventListener('pointermove', e => {
+    if(!pointers.has(e.pointerId) || !gesture) return;
+    pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(gesture.kind === 'idle') return;
+    if(gesture.kind === 'pinch'){
+      if(pointers.size < 2) return;
+      const t = twoFinger(), z = clampZoom(gesture.zoom0 * t.dist / gesture.dist0), f = z / gesture.zoom0;
+      state.zoom = z;
+      state.panX = t.mid.x - (gesture.mid0.x - gesture.panX0) * f;
+      state.panY = t.mid.y - (gesture.mid0.y - gesture.panY0) * f;
+      viewChanged(); return;
+    }
+    if(!gesture.moved && Math.hypot(e.clientX-gesture.startX, e.clientY-gesture.startY) > 6){ gesture.moved = true; wrap.classList.add('dragging'); }
+    if(!gesture.moved) return;
+    const dx = e.clientX - gesture.lastX, dy = e.clientY - gesture.lastY;
+    gesture.lastX = e.clientX; gesture.lastY = e.clientY;
+    if(gesture.kind === 'pan'){ const s = svgScale(); state.panX += dx*s; state.panY += dy*s; viewChanged(); }
+    else {
+      state.R = turnView(state.R, dx*ORBIT_SPEED, dy*ORBIT_SPEED);
+      state.cam = null; setCamChipsActive(null); updateRecentre();
+      if(!state.playing) render();
+    }
+  });
+  function endPointer(e){
+    if(!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    wrap.classList.remove('dragging');
+    if(pointers.size === 0 && gesture){
+      if(!gesture.moved && e.type === 'pointerup' && gesture.kind !== 'pinch'){
+        const cell = gesture.target && gesture.target.dataset && gesture.target.dataset.cell;
+        const spreading = state.theme === 'light' && state.spread > 0.001;
+        if(cell && spreading) selectCell(cell);
+        else togglePlay();
+      }
+      gesture = null;
+    } else if(pointers.size === 1 && gesture && gesture.kind === 'pinch'){
+      gesture = { kind:'idle', moved:true };
+    }
+  }
+  wrap.addEventListener('pointerup', endPointer);
+  wrap.addEventListener('pointercancel', endPointer);
+  wrap.addEventListener('wheel', e => {
+    e.preventDefault();
+    const p = localPoint(e.clientX, e.clientY), z = clampZoom(state.zoom * Math.exp(-e.deltaY * 0.0015)), f = z / state.zoom;
+    state.panX = p.x - (p.x - state.panX) * f; state.panY = p.y - (p.y - state.panY) * f; state.zoom = z;
+    viewChanged();
+  }, { passive:false });
+
+  function setCam(name){
+    state.cam = name; state.camPreset = name; state.R = camMatrix(CAMS[name].yaw, CAMS[name].pitch);
+    setCamChipsActive(name); updateRecentre(); render();
+  }
+  function recentre(){ state.zoom = 1; state.panX = 0; state.panY = 0; setCam(state.camPreset); viewChanged(); }
+  recentreBtn.addEventListener('click', e => { e.stopPropagation(); recentre(); });
+  recentreBtn.addEventListener('pointerdown', e => e.stopPropagation());
+  document.getElementById('cam-btns').addEventListener('click', e => { const c = e.target.closest('.chip[data-cam]'); if(c) setCam(c.dataset.cam); });
+
+  // ---------------------------------------------------------------------
+  // 13. FILM MODE + THEORY MODAL
+  // ---------------------------------------------------------------------
+  let exitTimer = null;
+  function showExitBriefly(){ document.body.classList.add('show-exit'); clearTimeout(exitTimer); exitTimer = setTimeout(() => document.body.classList.remove('show-exit'), 2200); }
+  function exitFilm(){ document.body.classList.remove('film','show-exit'); }
+  document.getElementById('btn-film').addEventListener('click', () => { document.body.classList.add('film'); showExitBriefly(); });
+  document.getElementById('film-exit').addEventListener('click', exitFilm);
+  document.addEventListener('mousemove', () => { if(document.body.classList.contains('film')) showExitBriefly(); });
+
+  const overlay = document.getElementById('theory-overlay');
+  const sub = s => s.replace(/k_B/g, 'k<sub>B</sub>');
   function openTheoryModal(){
-    const t = THEORY_BY_BITS[toggleBitsKey(state.toggles)];
-    if(!t) return;
-    theoryImg.src = `images/${t.img}`;
-    theoryImg.alt = t.name;
-    theoryNameField.innerHTML = formatSubscripts(t.name);
-    theoryBlurb.innerHTML = formatSubscripts(t.blurb);
-    theoryDetailP.innerHTML = formatSubscripts(t.detail);
-    theoryVisualNote.innerHTML = `Visual: ${formatSubscripts(t.visual)}`;
-    theoryOverlay.classList.add('open');
-    theoryOverlay.setAttribute('aria-hidden', 'false');
+    const key = cellKey(state.toggles), t = THEORY_BY_BITS[key];
+    document.getElementById('theory-img').src = `images/${t.img}`;
+    document.getElementById('theory-img').alt = t.name;
+    document.getElementById('theory-coords').innerHTML = sub(coordsText(key));
+    document.getElementById('theory-name').innerHTML = sub(t.name);
+    document.getElementById('theory-blurb').innerHTML = sub(t.blurb);
+    document.getElementById('theory-detail-p').innerHTML = sub(t.detail);
+    document.getElementById('theory-visual-note').innerHTML = `Visual: ${sub(t.visual)}`;
+    overlay.classList.add('open'); overlay.setAttribute('aria-hidden','false');
   }
-  function closeTheoryModal(){
-    theoryOverlay.classList.remove('open');
-    theoryOverlay.setAttribute('aria-hidden', 'true');
-  }
+  function closeTheoryModal(){ overlay.classList.remove('open'); overlay.setAttribute('aria-hidden','true'); }
+  document.getElementById('theory-link').addEventListener('click', openTheoryModal);
   document.getElementById('theory-close').addEventListener('click', closeTheoryModal);
-  theoryOverlay.addEventListener('click', e => {
-    if(e.target === theoryOverlay) closeTheoryModal();
-  });
+  overlay.addEventListener('click', e => { if(e.target === overlay) closeTheoryModal(); });
   document.addEventListener('keydown', e => {
-    if(e.key === 'Escape' && theoryOverlay.classList.contains('open')) closeTheoryModal();
+    if(e.key !== 'Escape') return;
+    if(overlay.classList.contains('open')) closeTheoryModal();
+    else if(document.body.classList.contains('film')) exitFilm();
+  });
+  document.getElementById('back-link').addEventListener('click', function(e){
+    if(document.referrer && document.referrer.includes(location.hostname)){ e.preventDefault(); history.back(); }
   });
 
-  document.getElementById('btn-prev').addEventListener('click', () => {
-    stopPlayback();
-    state.frame = Math.max(0, state.frame - 1);
-    syncScrubber(); render();
-  });
-  document.getElementById('btn-next').addEventListener('click', () => {
-    stopPlayback();
-    state.frame = Math.min(frameCount()-1, state.frame + 1);
-    syncScrubber(); render();
-  });
+  // ---------------------------------------------------------------------
+  // init — Rotation/XY, animating, cycling through the 16 cells.
+  // URL options, e.g. ?theme=light&spread=60&cell=1100&plane=XW&cam=top&paused=1&film=1
+  // ---------------------------------------------------------------------
+  const q = new URLSearchParams(location.search);
+  if(COLORS[q.get('theme')]) state.theme = q.get('theme');
+  const qp = (q.get('plane') || '').toUpperCase();
+  if(PLANES[qp] || qp === 'FREE') state.plane = qp;
+  if(q.get('phi')) state.phi = parseInt(q.get('phi'),10);
+  if(q.get('tau')) state.tau = parseInt(q.get('tau'),10);
+  if(CAMS[q.get('cam')]){ state.cam = state.camPreset = q.get('cam'); state.R = camMatrix(CAMS[state.cam].yaw, CAMS[state.cam].pitch); }
+  if(q.get('theta')) state.theta = parseFloat(q.get('theta'));
+  if(q.get('spread')){ state.spread = Math.max(0, Math.min(1, parseInt(q.get('spread'),10)/100)); document.getElementById('spread').value = Math.round(state.spread*100); }
+  const qc = q.get('cell'); if(qc && /^[01]{4}$/.test(qc)) CONSTS.forEach((k,n) => state.toggles[k] = qc[n] === '1');
+  document.getElementById('phi').value = state.phi; document.getElementById('tau').value = state.tau;
+  document.querySelectorAll('#plane-btns .chip').forEach(c => c.classList.toggle('active', c.dataset.plane === state.plane));
+  setCamChipsActive(state.cam);
+  if(q.get('film') === '1') document.body.classList.add('film');
+  if(q.get('tore')) TORE_ALPHA = parseFloat(q.get('tore'));
 
-  document.getElementById('scrubber').addEventListener('input', e => {
-    stopPlayback();
-    state.frame = parseInt(e.target.value, 10);
-    document.getElementById('scrub-current').textContent = `frame ${state.frame}`;
-    render();
-  });
-
-  document.getElementById('speed').addEventListener('input', e => {
-    state.speed = parseInt(e.target.value, 10);
-    document.getElementById('speed-val').textContent = `${state.speed} ms / frame`;
-    if(state.playing){ startPlayback(); }
-  });
-
-  document.getElementById('labels-toggle').addEventListener('change', e => {
-    state.showLabels = e.target.checked;
-    render();
-  });
-
-  // init — land directly in Rotation/XY, already animating
-  applyLabelSet(state.mode);
-  syncScrubber();
-  render();
-  startPlayback();
-  startCycle(); // comment to activate auto-iteration feature every time a toggle is clicked
+  applyLook(); applyView(); updateRecentre(); updatePlaneUI(); updateAxisHint(); updateSpeedLabel(); syncScrubber(); render();
+  if(q.get('paused') !== '1') startPlayback(); else setPlayUI();
+  if(!qc && q.get('cycle') !== '0') startCycle(); else stopCycle();
 })();
 </script>
 </body>
