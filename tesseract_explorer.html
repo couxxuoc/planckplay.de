@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tesseract Explorer · Hypercube of Physics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   @font-face{
     font-family:'DejaVu Serif';
@@ -18,46 +18,66 @@
     src: url('https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSerif-Italic.ttf') format('truetype');
     font-weight:normal; font-style:italic; font-display:swap;
   }
-  :root{
+
+  /* ---------- Themes ---------- */
+  :root, [data-theme="dark"]{
     --bg:            #1a1a18;
+    --bg-image:      none;
     --bg-panel:      #232320;
     --bg-panel-2:    #2b2b27;
     --line:          #3a3a35;
     --text:          #f2efe9;
     --text-dim:      #9a978d;
-    --orange:        #ffa500;
-    --purple:        #9b30b0;
-    --gray-edge:     #808080;
     --accent:        #d97a3f;
-    --focus:         #e8b96a;
-    --radius:        3px;
+    --accent-ink:    #1a1408;
+    --chip-on-bg:    rgba(217,122,63,0.12);
+    --vertex:        #f2efe9;
+    --vertex-stroke: none;
+    --label-stroke:  #1a1a18;
+    --brand-fade:    rgba(26,26,24,0.85);
+    --overlay-btn-bg:#232320;
+    --radius:        6px;
   }
+  [data-theme="light"]{
+    --bg:            #f4f4f0;
+    --bg-image:      radial-gradient(#b9b9c4 1.1px, transparent 1.25px);
+    --bg-panel:      #ffffff;
+    --bg-panel-2:    #ffffff;
+    --line:          #c9c9d2;
+    --text:          #1c1c2a;
+    --text-dim:      #6b6b7a;
+    --accent:        #2742c8;
+    --accent-ink:    #ffffff;
+    --chip-on-bg:    #2742c8;
+    --vertex:        #1f2fa8;
+    --vertex-stroke: #0f1760;
+    --label-stroke:  #f4f4f0;
+    --brand-fade:    rgba(244,244,240,0.9);
+    --overlay-btn-bg:#ffffff;
+    --radius:        8px;
+  }
+
   *{ box-sizing:border-box; }
   html,body{
     margin:0; padding:0; height:100%;
     background:var(--bg);
+    background-image:var(--bg-image);
+    background-size:22px 22px;
     color:var(--text);
     font-family:'DM Sans', sans-serif;
     -webkit-font-smoothing:antialiased;
   }
   a{ color:inherit; }
 
-  .app{
-    display:flex;
-    min-height:100vh;
-    flex-direction:row-reverse; /* canvas left, controls right — closer to reference layout mirrored for RTL feel; flip via CSS below */
-  }
-  @media (max-width: 860px){
-    .app{ flex-direction:column-reverse; }
-  }
+  .app{ display:flex; min-height:100vh; flex-direction:row-reverse; }
+  @media (max-width: 860px){ .app{ flex-direction:column-reverse; } }
 
   /* ---------- Sidebar ---------- */
   .sidebar{
-    width:320px;
-    flex:0 0 320px;
+    width:320px; flex:0 0 320px;
     background:var(--bg-panel);
     border-left:1px solid var(--line);
-    padding:10px 24px 24px;
+    padding:10px 24px 28px;
     overflow-y:auto;
   }
   @media (max-width: 860px){
@@ -65,400 +85,200 @@
   }
 
   .brand{
-    position:absolute;
-    top:22px; left:28px; right:28px;
-    z-index:2;
-    margin-bottom:0;
-    text-shadow: 0 2px 10px rgba(26,26,24,0.9);
-    background: linear-gradient(to bottom, rgba(26,26,24,0.85) 40%, transparent);
-    padding: 16px 20px 50px;
-    margin: -16px -20px 0;
+    position:absolute; top:22px; left:28px; right:28px; z-index:2;
+    text-shadow: 0 2px 10px var(--brand-fade);
+    background: linear-gradient(to bottom, var(--brand-fade) 40%, transparent);
+    padding: 16px 20px 50px; margin: -16px -20px 0;
+    pointer-events:none;
   }
+  .brand a{ pointer-events:auto; }
+  [data-theme="light"] .brand{ text-shadow:none; }
   .eyebrow{
-  font-family:'DM Mono', monospace;
-  font-size:11px;
-  letter-spacing:.12em;
-  text-transform:uppercase;
-  color:var(--accent);
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  text-decoration:none;
-  cursor:pointer;
-  padding:5px 10px;
-  border-radius:10px;
-  background:rgba(255,255,255,0.06);
-  border:1px solid rgba(255,255,255,0.1);
-  transition:background .15s ease, border-color .15s ease, color .15s ease;
+    font-family:'DM Mono', monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--accent); display:inline-flex; align-items:center; gap:6px; text-decoration:none; cursor:pointer;
+    padding:5px 10px; border-radius:10px; background:rgba(127,127,127,0.08); border:1px solid var(--line);
+    transition:background .15s ease, border-color .15s ease, color .15s ease;
   }
-  .eyebrow:hover{
-    color:#fff;
-    background:rgba(255,255,255,0.12);
-    border-color:var(--accent);
-  }
+  .eyebrow:hover{ border-color:var(--accent); }
+  .brand h1{ font-family:'EB Garamond', serif; font-weight:600; font-size:26px; line-height:1.15; margin:4px 0 2px; }
+  [data-theme="light"] .brand h1{ font-family:'DM Sans', sans-serif; font-weight:800; font-size:24px; letter-spacing:-.3px; }
+  .brand p{ margin:0; font-size:12.5px; color:var(--text-dim); }
 
-  .brand h1{
-    font-family:'EB Garamond', serif;
-    font-weight:600;
-    font-size:26px;
-    line-height:1.15;
-    margin:4px 0 2px;
-  }
-  .brand p{
-    margin:0;
-    font-size:12.5px;
-    color:var(--text-dim);
-  }
-
-  .section{
-    margin-top:26px;
-    padding-top:20px;
-    border-top:1px solid var(--line);
-  }
-  .section:first-of-type{ border-top:none; margin-top:22px; padding-top:0; }
-
+  .section{ margin-top:22px; padding-top:18px; border-top:1px solid var(--line); }
+  .section.first{ border-top:none; margin-top:18px; padding-top:0; }
   .section h2{
-    font-family:'DM Mono', monospace;
-    font-size:11px;
-    letter-spacing:.1em;
-    text-transform:uppercase;
-    color:var(--text-dim);
-    margin:0 0 12px;
-    display:flex;
-    align-items:center;
-    gap:8px;
+    font-family:'DM Mono', monospace; font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--text-dim); margin:0 0 10px; display:flex; align-items:center; gap:8px;
   }
-  .section h2 .num{ color:var(--accent); }
 
-  /* segmented mode control */
   .segmented{
-    display:flex;
-    background:var(--bg-panel-2);
-    border:1px solid var(--line);
-    border-radius:6px;
-    overflow:hidden;
+    display:flex; background:var(--bg-panel-2); border:1px solid var(--line);
+    border-radius:var(--radius); overflow:hidden;
   }
   .segmented button{
-    flex:1;
-    background:transparent;
-    border:none;
-    color:var(--text-dim);
-    font-family:'DM Sans', sans-serif;
-    font-size:13px;
-    font-weight:500;
-    padding:9px 4px;
-    cursor:pointer;
-    transition:background .15s ease, color .15s ease;
-    border-right:1px solid var(--line);
+    flex:1; background:transparent; border:none; color:var(--text-dim);
+    font-family:'DM Sans', sans-serif; font-size:13px; font-weight:500; padding:8px 4px; cursor:pointer;
+    transition:background .15s ease, color .15s ease; border-right:1px solid var(--line);
   }
   .segmented button:last-child{ border-right:none; }
   .segmented button:hover{ color:var(--text); }
-  .segmented button.active{
-    background:var(--accent);
-    color:#1a1408;
-  }
+  .segmented button.active{ background:var(--accent); color:var(--accent-ink); font-weight:600; }
 
-  .grid-btns{
-    display:grid;
-    grid-template-columns:repeat(4, 1fr);
-    gap:7px;
-    margin-top:12px;
-  }
+  .grid-btns{ display:grid; grid-template-columns:repeat(4, 1fr); gap:7px; margin-top:12px; }
   .grid-btns.planes{ grid-template-columns:repeat(3, 1fr); }
-
+  .grid-btns.cams{ grid-template-columns:repeat(3, 1fr); margin-top:0; }
   .chip{
-    background:var(--bg-panel-2);
-    border:1px solid var(--line);
-    color:var(--text-dim);
-    font-family:'DM Mono', monospace;
-    font-size:12.5px;
-    padding:9px 4px;
-    border-radius:5px;
-    cursor:pointer;
-    text-align:center;
-    transition:all .15s ease;
+    background:var(--bg-panel-2); border:1px solid var(--line); color:var(--text-dim);
+    font-family:'DM Mono', monospace; font-size:12.5px; padding:8px 4px; border-radius:var(--radius);
+    cursor:pointer; text-align:center; transition:all .15s ease; user-select:none;
   }
   .chip:hover{ border-color:var(--accent); color:var(--text); }
-  .chip.active{
-    border-color:var(--orange);
-    color:var(--orange);
-    background:rgba(255,165,0,0.08);
-  }
-  .chip .c{ color: inherit; }
-  .chip[data-plane*="W"].active{ border-color:var(--purple); color:var(--purple); background:rgba(155,48,176,0.10); }
+  .chip.active{ border-color:var(--accent); color:var(--accent); background:var(--chip-on-bg); }
+  [data-theme="light"] .chip.active{ color:#fff; font-weight:600; }
+  .chip.wide{ grid-column:1 / -1; }
 
-  .hint{
-    font-size:11.5px;
-    color:var(--text-dim);
-    margin-top:10px;
-    line-height:1.5;
-  }
+  .hint{ font-size:11.5px; color:var(--text-dim); margin-top:10px; line-height:1.5; }
   .hint b{ color:var(--text); font-weight:600; }
 
-  /* playback */
-  .playback{
-    margin-top:26px;
-    padding-top:20px;
-    border-top:1px solid var(--line);
-    display:none;
-  }
-  .playback.visible{ display:block; }
+  .free-ctrl{ display:none; margin-top:12px; }
+  .free-ctrl.visible{ display:block; }
+  .rng{ margin-top:10px; }
+  .rng label{ display:flex; justify-content:space-between; font-size:11.5px; color:var(--text-dim); margin-bottom:4px; }
+  .rng input[type=range]{ width:100%; accent-color:var(--accent); }
+  .uvec{ font-family:'DM Mono', monospace; font-size:11px; color:var(--text-dim); margin-top:8px; }
 
-  .transport{
-    display:flex;
-    align-items:center;
-    gap:8px;
-  }
+  /* playback */
+  .transport{ display:flex; align-items:center; gap:8px; }
   .icon-btn{
-    background:var(--bg-panel-2);
-    border:1px solid var(--line);
-    color:var(--text);
-    width:34px; height:34px;
-    border-radius:6px;
-    cursor:pointer;
-    display:flex; align-items:center; justify-content:center;
-    transition:all .15s ease;
-    flex:0 0 auto;
+    background:var(--bg-panel-2); border:1px solid var(--line); color:var(--text);
+    width:34px; height:34px; border-radius:var(--radius); cursor:pointer;
+    display:flex; align-items:center; justify-content:center; transition:all .15s ease; flex:0 0 auto;
   }
   .icon-btn:hover{ border-color:var(--accent); }
   .icon-btn svg{ width:14px; height:14px; fill:currentColor; }
   .play-btn{
-    flex:1 1 auto;
-    background:var(--accent);
-    border:1px solid var(--accent);
-    color:#1a1408;
-    font-family:'DM Sans', sans-serif;
-    font-weight:600;
-    font-size:13px;
-    height:34px;
-    border-radius:6px;
-    cursor:pointer;
-    display:flex; align-items:center; justify-content:center; gap:6px;
-    transition:filter .15s ease;
+    flex:1 1 0; min-width:0; background:var(--accent); border:1px solid var(--accent); color:var(--accent-ink);
+    font-family:'DM Sans', sans-serif; font-weight:700; font-size:13px; height:40px; border-radius:var(--radius);
+    cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; transition:filter .15s ease;
   }
   .play-btn:hover{ filter:brightness(1.08); }
-  .play-btn svg{ width:12px; height:12px; fill:currentColor; }
+  .play-btn svg{ width:12px; height:12px; fill:currentColor; flex:0 0 auto; }
+  .play-btn.running{ filter:brightness(1.12); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent); }
+  .vp-dist{ font-family:'DM Mono', monospace; font-size:11.5px; color:var(--text); margin-top:8px; display:none; }
+  .vp-dist.visible{ display:block; }
+  .scrub-row{ margin-top:14px; }
+  .scrub-row input[type=range]{ width:100%; accent-color:var(--accent); }
+  .scrub-labels{ display:flex; justify-content:space-between; font-family:'DM Mono', monospace; font-size:10.5px; color:var(--text-dim); margin-top:4px; }
+  .speed-row{ margin-top:14px; }
+  .speed-row label{ display:flex; justify-content:space-between; font-size:11.5px; color:var(--text-dim); margin-bottom:6px; }
+  .speed-row input[type=range]{ width:100%; accent-color:var(--accent); direction:rtl; }
 
-  .scrub-row{
-    margin-top:14px;
-  }
-  .scrub-row input[type=range]{
-    width:100%;
-    accent-color:var(--accent);
-  }
-  .scrub-labels{
-    display:flex;
-    justify-content:space-between;
-    font-family:'DM Mono', monospace;
-    font-size:10.5px;
-    color:var(--text-dim);
-    margin-top:4px;
-  }
-
-  .speed-row{
-    margin-top:16px;
-  }
-  .speed-row label{
-    display:flex;
-    justify-content:space-between;
-    font-size:11.5px;
-    color:var(--text-dim);
-    margin-bottom:6px;
-  }
-  .speed-row input[type=range]{ width:100%; accent-color:var(--purple); direction:rtl; }
-
-  /* toggle switch */
-  .toggle-row{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    margin-top:22px;
-    padding-top:20px;
-    border-top:1px solid var(--line);
-  }
-  .toggle-row .lbl{
-    font-size:13px;
-    font-weight:500;
-  }
-  .switch{
-    position:relative;
-    width:40px; height:22px;
-    flex:0 0 auto;
-  }
+  /* toggles */
+  .toggle-row{ display:flex; align-items:center; justify-content:space-between; margin-top:12px; }
+  .toggle-row .lbl{ font-size:13px; font-weight:500; }
+  .switch{ position:relative; width:40px; height:22px; flex:0 0 auto; }
   .switch input{ opacity:0; width:0; height:0; }
-  .switch .track{
-    position:absolute; inset:0;
-    background:var(--bg-panel-2);
-    border:1px solid var(--line);
-    border-radius:22px;
-    cursor:pointer;
-    transition:background .15s ease;
-  }
-  .switch .track::before{
-    content:"";
-    position:absolute;
-    width:16px; height:16px;
-    left:2px; top:2px;
-    background:var(--text-dim);
-    border-radius:50%;
-    transition:transform .15s ease, background .15s ease;
-  }
-  .switch input:checked + .track{ background:rgba(217,122,63,0.25); border-color:var(--accent); }
+  .switch .track{ position:absolute; inset:0; background:var(--bg-panel-2); border:1px solid var(--line); border-radius:22px; cursor:pointer; transition:background .15s ease; }
+  .switch .track::before{ content:""; position:absolute; width:16px; height:16px; left:2px; top:2px; background:var(--text-dim); border-radius:50%; transition:transform .15s ease, background .15s ease; }
+  .switch input:checked + .track{ border-color:var(--accent); }
   .switch input:checked + .track::before{ transform:translateX(18px); background:var(--accent); }
 
-  .legend{
-    display:flex;
-    gap:14px;
-    margin-top:14px;
-    flex-wrap:wrap;
+  .legend{ display:flex; gap:10px; margin-top:14px; flex-wrap:nowrap; align-items:center; white-space:nowrap; }
+  .legend .title{ font-size:11.5px; color:var(--text-dim); margin-right:2px; }
+  .legend .item{ display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--text-dim); font-family:'DM Mono', monospace; }
+  .legend .sw{ width:16px; height:5px; border-radius:3px; }
+  .legend .note{ font-family:'DM Sans', sans-serif; font-size:11px; }
+
+  .film-btn{
+    width:100%; margin-top:14px; height:36px; border-radius:var(--radius); cursor:pointer;
+    background:transparent; border:1.5px solid var(--text); color:var(--text);
+    font-family:'DM Sans', sans-serif; font-weight:700; font-size:13px;
   }
-  .legend .item{
-    display:flex; align-items:center; gap:6px;
-    font-size:11px; color:var(--text-dim);
-  }
-  .legend .sw{ width:10px; height:10px; border-radius:2px; }
+  .film-btn:hover{ border-color:var(--accent); color:var(--accent); }
 
   /* ---------- Stage ---------- */
   .stage{
-    flex:1 1 auto;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    padding:32px 20px;
-    position:relative;
-    min-height:100vh;
+    flex:1 1 auto; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:32px 20px; position:relative; min-height:100vh;
+  }
+  @media (min-width: 861px){
+    /* keep the canvas in view while the (taller) sidebar scrolls */
+    .stage{ position:sticky; top:0; height:100vh; align-self:flex-start; }
   }
   .canvas-wrap{
-    width:min(78vh, 640px);
-    max-width:100%;
-    aspect-ratio:1/1;
-    position:relative;
-    cursor:pointer;
+    width:min(calc(100vh - 72px), 720px); max-width:100%; aspect-ratio:1/1; position:relative; overflow:hidden;
+    cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none;
   }
+  .canvas-wrap.dragging{ cursor:grabbing; }
   .vertex-hit{ cursor:pointer; }
-  #stage-svg{
-    width:100%; height:100%; display:block;
-    filter:drop-shadow(0 0 26px rgba(155,48,176,0.06));
+  #stage-svg{ width:100%; height:100%; display:block; overflow:hidden; }
+  .overlay-btn{
+    position:absolute; z-index:3; background:var(--overlay-btn-bg); color:var(--text);
+    border:1.5px solid var(--text); border-radius:var(--radius);
+    font-family:'DM Sans', sans-serif; font-weight:700; font-size:12.5px; padding:6px 11px; cursor:pointer;
   }
-  .title-block{
-    text-align:center;
-    margin-top:18px;
-    font-family:'DejaVu Serif', 'EB Garamond', serif;
-    font-style:italic;
-    color:var(--text-dim);
-    font-size:13px;
-    letter-spacing:.02em;
-    min-height:36px;
-  }
-  .title-block .main{
-    color:var(--text);
-    font-size:14.5px;
-  }
-  .title-block .sub{
-    font-size:11.5px;
-    margin-top:3px;
-    color:var(--text-dim);
-  }
+  .overlay-btn:hover{ border-color:var(--accent); color:var(--accent); }
+  #btn-recentre{ left:0; top:0; }
+  #btn-recentre.hidden{ display:none; }
+  #btn-spin{ right:0; bottom:0; }
 
   @media (max-width: 860px){
-    .brand{ position:static; margin-bottom:12px; text-align:center; padding:0; margin:0 0 12px; background:none; }
+    .brand{ position:static; text-align:center; padding:0; margin:0 0 12px; background:none; }
     .stage{ padding:16px 12px; justify-content:flex-start; min-height:0; }
     .grid-btns.planes{ grid-template-columns:repeat(6, 1fr); gap:5px; }
     .grid-btns.planes .chip{ padding:7px 2px; font-size:11px; }
   }
 
   .vlabel{
-    font-family:'DejaVu Serif', 'EB Garamond', serif;
-    font-style:italic;
-    fill:#f2efe9;
-    font-size:16px;                 /* <-- change this to resize vertex labels */
-    paint-order:stroke;
-    stroke:#1a1a18;
-    stroke-width:3px;
-    stroke-linejoin:round;
+    font-family:'DejaVu Serif', 'EB Garamond', serif; font-style:italic; fill:var(--text);
+    font-size:16px; paint-order:stroke; stroke:var(--label-stroke); stroke-width:3px; stroke-linejoin:round;
+    pointer-events:none;
   }
+  ::selection{ background:var(--accent); color:var(--accent-ink); }
 
-  ::selection{ background:var(--accent); color:#1a1408; }
+  /* ---------- Film mode (clean 9:16 frame for screen recording) ---------- */
+  .film-wm, .film-cap, .film-exit{ display:none; }
+  body.film .sidebar, body.film .brand,
+  body.film #btn-recentre, body.film #btn-spin{ display:none; }
+  body.film .stage{
+    width:min(100vw, calc(100vh * 9 / 16)); height:100vh; min-height:0; margin:0 auto; padding:0;
+    flex:0 0 auto; justify-content:center; overflow:hidden;
+  }
+  body.film .canvas-wrap{ width:100%; max-width:none; }
+  body.film .vlabel{ display:none; }
+  body.film .film-wm{
+    display:block; position:absolute; top:4.5%; left:7%; z-index:3;
+    font-weight:800; font-size:clamp(14px, 2.4vh, 22px); letter-spacing:-.2px;
+  }
+  body.film .film-wm span{ font-weight:400; color:var(--text-dim); }
+  body.film .film-cap{
+    display:block; position:absolute; left:7%; right:7%; bottom:7%; z-index:3; outline:none;
+    font-weight:800; font-size:clamp(20px, 3.6vh, 34px); line-height:1.2;
+  }
+  body.film .film-cap .sub{ display:block; font-weight:400; font-size:.48em; color:var(--text-dim); margin-top:.6em; line-height:1.4; }
+  body.film .film-exit{
+    display:block; position:fixed; top:12px; right:12px; z-index:9; opacity:.0; transition:opacity .3s ease;
+    background:var(--overlay-btn-bg); color:var(--text); border:1px solid var(--line); border-radius:var(--radius);
+    font-family:'DM Sans', sans-serif; font-size:12px; padding:6px 10px; cursor:pointer;
+  }
+  body.film.show-exit .film-exit, body.film .film-exit:hover{ opacity:1; }
 
   /* ---------- Theory modal ---------- */
-  .theory-overlay{
-    position:fixed; inset:0;
-    background:rgba(10,10,9,0.82);
-    display:none;
-    align-items:center;
-    justify-content:center;
-    padding:24px;
-    z-index:50;
-  }
+  .theory-overlay{ position:fixed; inset:0; background:rgba(10,10,9,0.82); display:none; align-items:center; justify-content:center; padding:24px; z-index:50; }
   .theory-overlay.open{ display:flex; }
-  .theory-modal{
-    background:var(--bg-panel);
-    border:1px solid var(--line);
-    border-radius:8px;
-    width:min(560px, 100%);
-    max-height:min(88vh, 720px);
-    overflow-y:auto;
-    position:relative;
-    box-shadow:0 30px 80px rgba(0,0,0,0.5);
-  }
-  .theory-close{
-    position:absolute;
-    top:14px; right:14px;
-    width:32px; height:32px;
-    border-radius:50%;
-    background:var(--bg-panel-2);
-    border:1px solid var(--line);
-    color:var(--text);
-    font-size:18px;
-    line-height:1;
-    cursor:pointer;
-    display:flex; align-items:center; justify-content:center;
-    z-index:2;
-    transition:border-color .15s ease;
-  }
+  .theory-modal{ background:var(--bg-panel); border:1px solid var(--line); border-radius:8px; width:min(560px, 100%); max-height:min(88vh, 720px); overflow-y:auto; position:relative; box-shadow:0 30px 80px rgba(0,0,0,0.5); }
+  .theory-close{ position:absolute; top:14px; right:14px; width:32px; height:32px; border-radius:50%; background:var(--bg-panel-2); border:1px solid var(--line); color:var(--text); font-size:18px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; z-index:2; transition:border-color .15s ease; }
   .theory-close:hover{ border-color:var(--accent); }
-  .theory-thumb-wrap{
-    width:100%; aspect-ratio:3/2;
-    background:#eeeee8;
-    overflow:hidden;
-  }
+  .theory-thumb-wrap{ width:100%; aspect-ratio:3/2; background:#eeeee8; overflow:hidden; }
   .theory-thumb-wrap img{ width:100%; height:100%; object-fit:cover; display:block; }
   .theory-body{ padding:22px 26px 28px; }
-  .theory-coords{
-    font-family:'DejaVu Serif', 'EB Garamond', serif;
-    font-style:italic;
-    font-size:12.5px;
-    color:var(--accent);
-    margin-bottom:6px;
-  }
-  .theory-name{
-    font-family:'EB Garamond', serif;
-    font-weight:600;
-    font-size:22px;
-    line-height:1.2;
-    margin-bottom:14px;
-  }
-  .theory-blurb, .theory-detail p{
-    font-size:13.5px;
-    line-height:1.7;
-    color:var(--text-dim);
-    margin-bottom:12px;
-  }
-  .theory-detail{
-    margin-top:14px;
-    padding-top:14px;
-    border-top:1px solid var(--line);
-  }
-  .theory-visual-note{
-    font-size:11.5px;
-    font-style:italic;
-    color:rgba(242,239,233,0.4);
-  }
-  @media (max-width:560px){
-    .theory-body{ padding:18px 18px 22px; }
-    .theory-name{ font-size:19px; }
-  }
+  .theory-coords{ font-family:'DejaVu Serif', 'EB Garamond', serif; font-style:italic; font-size:12.5px; color:var(--accent); margin-bottom:6px; }
+  .theory-name{ font-family:'EB Garamond', serif; font-weight:600; font-size:22px; line-height:1.2; margin-bottom:14px; }
+  [data-theme="light"] .theory-name{ font-family:'DM Sans', sans-serif; font-weight:800; font-size:20px; }
+  .theory-blurb, .theory-detail p{ font-size:13.5px; line-height:1.7; color:var(--text-dim); margin-bottom:12px; }
+  .theory-detail{ margin-top:14px; padding-top:14px; border-top:1px solid var(--line); }
+  .theory-visual-note{ font-size:11.5px; font-style:italic; opacity:.7; }
+  @media (max-width:560px){ .theory-body{ padding:18px 18px 22px; } .theory-name{ font-size:19px; } }
 </style>
 </head>
 <body>
@@ -466,21 +286,21 @@
 <div class="app">
 
   <aside class="sidebar">
-    <div class="section">
+    <div class="section first">
       <h2>View</h2>
       <div class="segmented" id="mode-seg">
         <button data-mode="viewpoint">Viewpoint</button>
         <button data-mode="rotation" class="active">Rotation</button>
       </div>
 
-      <div id="axis-picker" style="display:none;"> 
+      <div id="axis-picker" style="display:none;">
         <div class="grid-btns" id="axis-btns">
           <div class="chip" data-axis="X">X</div>
           <div class="chip" data-axis="Y">Y</div>
           <div class="chip" data-axis="Z">Z</div>
           <div class="chip active" data-axis="W">W</div>
         </div>
-        <div class="hint">Move the viewpoint <b>Q</b> along one axis toward the hyperplane. The tesseract swells and turns inside‑out as Q passes through it.</div>
+        <div class="hint" id="axis-hint"></div>
       </div>
 
       <div id="plane-picker" style="display:block;">
@@ -491,54 +311,72 @@
           <div class="chip" data-plane="XW">XW</div>
           <div class="chip" data-plane="YW">YW</div>
           <div class="chip" data-plane="ZW">ZW</div>
+          <div class="chip wide" data-plane="FREE">Free plane · u W</div>
         </div>
-        <div class="hint">Rotate the tesseract in a chosen 4D plane at fixed viewpoint <b>Q = (0,0,0,6.0)</b>. XY/XZ/YZ look like ordinary 3D spin; XW/YW/ZW turn through the fourth dimension.</div>
-      </div>
-    </div>
-
-    <div class="playback visible" id="playback">
-      <div class="section" style="margin-top:0; padding-top:0; border-top:none;">
-        <h2>Playback</h2>
-        <div class="transport">
-          <button class="icon-btn" id="btn-prev" title="Previous frame">
-            <svg viewBox="0 0 16 16"><path d="M12 2v12L4 8z"/></svg>
-          </button>
-          <button class="play-btn" id="btn-play">
-            <svg id="play-icon" viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>
-            <span id="play-label">Play</span>
-          </button>
-          <button class="icon-btn" id="btn-next" title="Next frame">
-            <svg viewBox="0 0 16 16"><path d="M4 2v12l8-6z"/></svg>
-          </button>
-        </div>
-
-        <div class="scrub-row">
-          <input type="range" id="scrubber" min="0" max="99" step="1" value="0">
-          <div class="scrub-labels">
-            <span id="scrub-current">frame 0</span>
-            <span id="scrub-total">/ 99</span>
+        <div class="free-ctrl" id="free-ctrl">
+          <div class="rng">
+            <label><span>direction of u in the xy‑plane</span><span id="phi-val">45°</span></label>
+            <input type="range" id="phi" min="0" max="180" step="1" value="45">
           </div>
+          <div class="rng">
+            <label><span>tilt of u toward z</span><span id="tau-val">20°</span></label>
+            <input type="range" id="tau" min="-90" max="90" step="1" value="20">
+          </div>
+          <div class="uvec" id="uvec"></div>
         </div>
-
-        <div class="speed-row">
-          <label><span>Speed</span><span id="speed-val">5.0 fps</span></label>
-          <input type="range" id="speed" min="40" max="500" step="10" value="200">
-        </div>
+        <div class="hint" id="plane-hint"></div>
       </div>
     </div>
 
-    <div class="toggle-row">
-      <span class="lbl">Show labels</span>
-      <label class="switch">
-        <input type="checkbox" id="labels-toggle" checked>
-        <span class="track"></span>
-      </label>
+    <div class="section">
+      <h2>Playback</h2>
+      <div class="transport">
+        <button class="icon-btn" id="btn-prev" title="One step back">
+          <svg viewBox="0 0 16 16"><rect x="2" y="3" width="2" height="10"/><path d="M13 3v10L5 8z"/></svg>
+        </button>
+        <button class="play-btn" id="btn-back" title="Play backward"></button>
+        <button class="play-btn" id="btn-play" title="Play forward"></button>
+        <button class="icon-btn" id="btn-next" title="One step forward">
+          <svg viewBox="0 0 16 16"><rect x="12" y="3" width="2" height="10"/><path d="M3 3v10l8-5z"/></svg>
+        </button>
+      </div>
+      <div class="scrub-row">
+        <input type="range" id="scrubber" min="0" max="360" step="1" value="0">
+        <div class="scrub-labels"><span id="scrub-current">θ = 0°</span><span id="scrub-total">/ 360°</span></div>
+        <div class="vp-dist" id="vp-dist"></div>
+      </div>
+      <div class="speed-row">
+        <label><span>Speed</span><span id="speed-val"></span></label>
+        <input type="range" id="speed" min="40" max="500" step="10" value="200">
+      </div>
     </div>
 
-    <div class="legend">
-      <div class="item"><span class="sw" style="background:var(--purple)"></span> inner cube</div>
-      <div class="item"><span class="sw" style="background:var(--orange)"></span> outer cube</div>
-      <div class="item"><span class="sw" style="background:var(--gray-edge)"></span> connectors</div>
+    <div class="section">
+      <h2>Look</h2>
+      <div class="segmented" id="theme-seg">
+        <button data-theme="dark">Dark</button>
+        <button data-theme="light">Light · PlanckPlay</button>
+      </div>
+      <h2 style="margin-top:16px;">Camera</h2>
+      <div class="grid-btns cams" id="cam-btns">
+        <div class="chip active" data-cam="iso">Iso</div>
+        <div class="chip" data-cam="front">Front</div>
+        <div class="chip" data-cam="top">Top</div>
+      </div>
+      <div class="hint"><b>Turn the shape:</b> drag (mouse) or one finger.<br><b>Zoom:</b> scroll wheel or pinch.<br><b>Move view:</b> Ctrl + drag, right‑button drag, or slide two fingers.<br><b>Recentre:</b> bring back the default view.</div>
+
+      <div class="toggle-row">
+        <span class="lbl">Show labels</span>
+        <label class="switch"><input type="checkbox" id="labels-toggle" checked><span class="track"></span></label>
+      </div>
+      <div class="toggle-row">
+        <span class="lbl">Highlight edges in the rotation plane</span>
+        <label class="switch"><input type="checkbox" id="glow-toggle" checked><span class="track"></span></label>
+      </div>
+
+      <div class="legend" id="legend"></div>
+
+      <button class="film-btn" id="btn-film">Film mode · clean 9:16 frame</button>
     </div>
   </aside>
 
@@ -548,16 +386,17 @@
       <h1>Tesseract Projections</h1>
       <p>8‑cell polytope — click on any vertex to explore one of the 16 on/off combinations of G, c&#x207B;&#xB9;, h and k<sub style="font-size:.7em">B</sub>.</p>
     </div>
-    <div class="canvas-wrap">
+    <div class="film-wm">PlanckPlay <span>· planckplay.de</span></div>
+    <div class="canvas-wrap" id="canvas-wrap">
       <svg id="stage-svg" viewBox="0 0 640 640"></svg>
+      <button class="overlay-btn hidden" id="btn-recentre">Recentre</button>
+      <button class="overlay-btn" id="btn-spin">Spin in 4D</button>
     </div>
-    <div class="title-block">
-      <div class="main" id="title-main">Viewpoint distance = 6.00</div>
-      <div class="sub" id="title-sub"></div>
-    </div>
+    <div class="film-cap" id="film-cap" contenteditable="true" spellcheck="false">A 4D cube, turning through the fourth dimension.</div>
   </main>
 
 </div>
+<button class="film-exit" id="film-exit">Exit film mode (Esc) · tap the caption to edit it</button>
 
 <div class="theory-overlay" id="theory-overlay" role="dialog" aria-modal="true" aria-hidden="true">
   <div class="theory-modal">
@@ -594,43 +433,45 @@
     return out;
   }
 
-  // all 16 binary combinations -> the 16 vertices of the tesseract
   const coords = range4Bits();
-  const inner = coords.filter(c => c[3] === 0); // 8 verts -> inner cube
-  const outer = coords.filter(c => c[3] === 1); // 8 verts -> outer cube
+  const inner = coords.filter(c => c[3] === 0);
+  const outer = coords.filter(c => c[3] === 1);
   const coordsOrdered = inner.concat(outer);
   const VERT4D = coordsOrdered.map(c => c.map(v => (v*2 - 1) * A));
 
-  // edges + colors: connect vertices differing in exactly one coordinate
-  // (Hamming distance 1) — the standard tesseract edge set, 32 edges.
-  // Note the color convention is REVERSED from the hexadecachoron script:
-  // here inner = purple, outer = orange.
-  const EDGES = [];
-  const EDGE_COLORS = [];
+  // Edges connect vertices differing in exactly one coordinate (32 edges).
+  // Each edge is now coloured by the AXIS it runs along (0=x,1=y,2=z,3=w),
+  // so the colour says something: when you rotate in a plane, the edges
+  // along that plane's two axes are the ones that stretch and shrink.
+  const EDGES = [];     // [i, j]
+  const EDGE_AXIS = []; // 0..3
   for(let i=0;i<16;i++){
     for(let j=i+1;j<16;j++){
-      let diff = 0;
-      for(let k=0;k<4;k++){ if(coordsOrdered[i][k] !== coordsOrdered[j][k]) diff++; }
+      let diff = 0, ax = -1;
+      for(let k=0;k<4;k++){ if(coordsOrdered[i][k] !== coordsOrdered[j][k]){ diff++; ax = k; } }
       if(diff !== 1) continue;
       EDGES.push([i,j]);
-      if(i<8 && j<8) EDGE_COLORS.push('purple');   // inner cube
-      else if(i>=8 && j>=8) EDGE_COLORS.push('orange'); // outer cube
-      else EDGE_COLORS.push('gray');               // connectors
+      EDGE_AXIS.push(ax);
     }
   }
-  const EDGE_CSS = { orange:'#ffa500', purple:'#9b30b0', gray:'#808080' };
+
+  // One axis palette: the PlanckPlay app colours (x purple, y teal,
+  // z pink, w orange). They also line up with the printed model
+  // (dark purple, blue/cyan, red, orange), just as the app does.
+  // A lighter variant keeps contrast on the dark theme.
+  const PALETTES = {
+    dark:  ['#a678ff', '#2ec4c4', '#ff6f9f', '#ffa53a'],
+    light: ['#7d3fc6', '#1f9e9e', '#d6336c', '#e8892a'],
+  };
+  const AXIS_NAMES = ['x','y','z','w'];
 
   // Labels: each vertex's raw (0/1,0/1,0/1,0/1) tuple read as
   // (G, c^-1, h, k_B) present/absent. "TOE" = G+c^-1+h without k_B;
   // "TORE" = all four.
   // NOTE: this order was explicitly specified by the user and kept as-is,
   // even though it differs from the order used in the two label cells of
-  // tesseract_rotations_pointofview.py (which both read
-  // (0000),(00h0),(0c^-100),(0c^-1h0),(G000)... — see chat for the
-  // discrepancy flagged here). THEORIES below is ordered to match THIS
-  // array position-for-position, so whichever theory pops up on click
-  // always matches the label shown at that vertex, regardless of which
-  // ordering is "geometrically" correct.
+  // tesseract_rotations_pointofview.py. THEORIES below is ordered to match
+  // THIS array position-for-position.
   const RAW_LABELS = [
     "(G000)", "(G0h0)", "(0000)", "(00h0)",
     "(Gc^{-1}00)", "TOE", "(0c^{-1}00)", "(0c^{-1}h0)",
@@ -638,8 +479,6 @@
     "(Gc^{-1}0k_B)", "TORE", "(0c^{-1}0k_B)", "(0c^{-1}hk_B)",
   ];
 
-  // Parses "c^{-1}" and "k_B" into superscript/subscript tokens; the rest
-  // stays literal. Returns null for a blank label (left blank on purpose).
   function parseLabel(str){
     if(!str) return null;
     const parts = str.split(/(c\^\{-1\}|k_B)/g).filter(s => s.length > 0);
@@ -651,14 +490,8 @@
     });
     return tokens;
   }
-
   const LABELS = RAW_LABELS.map(parseLabel);
 
-  // The 16 theories, index-aligned with RAW_LABELS above (not with
-  // coordsOrdered — see the note on RAW_LABELS). Content matches the
-  // Theories section of index.html / index_de.html (English copy used
-  // here regardless of browser language, since this file has no German
-  // counterpart).
   const THEORIES = [
     { coords:"(G, 0, 0, 0)", name:"Newtonian Gravity", img:"03-newtonian-gravity.png",
       blurb:"Every mass in the universe pulls on every other. Newton's constant G governs falling apples and orbiting planets with the same equation.",
@@ -674,21 +507,21 @@
       visual:"The complex equilibrium of forces of a surfer." },
     { coords:"(0, 0, h, 0)", name:"Quantum Mechanics", img:"07-quantum-mechanics.png",
       blurb:"Particles don't have definite positions until measured. Energy comes in discrete packets. Planck's constant h sets the scale at which this strangeness kicks in.",
-      detail:"The 1920s formulations of Schrödinger and Heisenberg transformed physics. Einstein protested: \u201CGod does not play dice.\u201D The dice disagree.",
+      detail:"The 1920s formulations of Schrödinger and Heisenberg transformed physics. Einstein protested: “God does not play dice.” The dice disagree.",
       visual:"Entanglement of particles — their state cannot be described independently anymore." },
-    { coords:"(G, c\u207B\u00B9, 0, 0)", name:"General Relativity", img:"09-general-relativity.png",
+    { coords:"(G, c⁻¹, 0, 0)", name:"General Relativity", img:"09-general-relativity.png",
       blurb:"Mass curves spacetime. Objects follow that curvature — gravity is not a force, but geometry. Einstein's 1915 equations predicted black holes, gravitational waves, and the expanding universe.",
       detail:"All later confirmed. The image shows space curved by a massive body — not a force pulling things down, but a shape guiding them.",
       visual:"Space-time geometry is curved due to the mass." },
-    { coords:"(G, c\u207B\u00B9, h, 0)", name:"Theory of Everything (TOE)", img:"15-theory-of-everything.png",
+    { coords:"(G, c⁻¹, h, 0)", name:"Theory of Everything (TOE)", img:"15-theory-of-everything.png",
       blurb:"The holy grail: a single theory uniting quantum field theory and general relativity. Superstring theory and loop quantum gravity are the leading candidates.",
-      detail:"Neither has been experimentally confirmed. The Planck length (~10\u207B\u00B3\u2075 m), where quantum gravity must matter, is 10\u00B2\u2070 times smaller than a proton. Progress is slow, but the question is real.",
+      detail:"Neither has been experimentally confirmed. The Planck length (~10⁻³⁵ m), where quantum gravity must matter, is 10²⁰ times smaller than a proton. Progress is slow, but the question is real.",
       visual:"String theory — one vision of the Theory of Everything." },
-    { coords:"(0, c\u207B\u00B9, 0, 0)", name:"Special Relativity & Electrodynamics", img:"05-special-relativity-electrodynamics.png",
-      blurb:"Nothing travels faster than light. Einstein's 1905 theory derived E = mc\u00B2, time dilation, and unified electricity and magnetism.",
-      detail:"The constant that matters is c\u207B\u00B9 — as c \u2192 \u221E, special relativity collapses back to Newton. Maxwell's equations live here too.",
+    { coords:"(0, c⁻¹, 0, 0)", name:"Special Relativity & Electrodynamics", img:"05-special-relativity-electrodynamics.png",
+      blurb:"Nothing travels faster than light. Einstein's 1905 theory derived E = mc², time dilation, and unified electricity and magnetism.",
+      detail:"The constant that matters is c⁻¹ — as c → ∞, special relativity collapses back to Newton. Maxwell's equations live here too.",
       visual:"The twin paradox — a classic thought experiment in special relativity." },
-    { coords:"(0, c\u207B\u00B9, h, 0)", name:"Quantum Field Theory", img:"11-quantum-field-theory.png",
+    { coords:"(0, c⁻¹, h, 0)", name:"Quantum Field Theory", img:"11-quantum-field-theory.png",
       blurb:"The Standard Model of particle physics. Every particle is an excitation of a field. QFT predicts the electron's magnetic moment to twelve decimal places.",
       detail:"The most precisely tested theory in science. Gravity is stubbornly absent: including G turns this into the elusive Theory of Everything.",
       visual:"Feynman diagrams — particles as excitations of quantum fields." },
@@ -698,135 +531,182 @@
       visual:"Star formation — simplest astrophysics." },
     { coords:"(G, 0, h, k_B)", name:"Non-Relativistic Quantum Gravity & Temperature", img:"14-nonrelativistic-quantum-gravity-temperature.png",
       blurb:"Ultracold neutrons bounce off surfaces like billiard balls and occupy discrete quantum states in Earth's gravity. Their measured lifetime gives two different answers depending on method.",
-      detail:"The ~9-second discrepancy between \u201Cbottle\u201D and \u201Cbeam\u201D experiments remains an open puzzle in physics today.",
+      detail:"The ~9-second discrepancy between “bottle” and “beam” experiments remains an open puzzle in physics today.",
       visual:"Quantum states in a gravitational bottle." },
     { coords:"(0, 0, 0, k_B)", name:"Classical Statistical Mechanics", img:"02-classical-statistical-mechanics.png",
       blurb:"A gas is trillions of colliding particles. Boltzmann's constant k_B connects a particle's average energy to the temperature of the whole gas.",
       detail:"With it, heat, entropy, and pressure emerge from statistics. Boltzmann's tombstone in Vienna reads simply: S = k_B log W.",
-      visual:"Terms such as \u201Chot\u201D and \u201Ccold\u201D depend on the activation energy." },
+      visual:"Terms such as “hot” and “cold” depend on the activation energy." },
     { coords:"(0, 0, h, k_B)", name:"Quantum Statistical Mechanics", img:"08-quantum-statistical-mechanics.png",
-      blurb:"Truly identical particles can all pile into the same state (bosons) or refuse to share one (fermions). This gives us superconductors and Bose\u2013Einstein condensates.",
+      blurb:"Truly identical particles can all pile into the same state (bosons) or refuse to share one (fermions). This gives us superconductors and Bose–Einstein condensates.",
       detail:"Planck's 1900 black-body law — the first quantum formula — lives here too.",
-      visual:"A noisy qubit — the environment \u201Cleaks\u201D information out of the qubit system." },
-    { coords:"(G, c\u207B\u00B9, 0, k_B)", name:"General Relativity & Statistical Mechanics", img:"10-general-relativity-statistical-mechanics.png",
+      visual:"A noisy qubit — the environment “leaks” information out of the qubit system." },
+    { coords:"(G, c⁻¹, 0, k_B)", name:"General Relativity & Statistical Mechanics", img:"10-general-relativity-statistical-mechanics.png",
       blurb:"The Big Bang started hot. The universe has been cooling for 13.8 billion years. Today the cosmic microwave background reaches us at just 2.7 K.",
       detail:"Cosmology lives at this intersection of curved spacetime and thermodynamics, though quantum effects are never truly absent.",
       visual:"Cosmic microwave background radiation. The expanding universe is cooling down." },
-    { coords:"(G, c\u207B\u00B9, h, k_B)", name:"Theory of Really Everything (TORE)", img:"16-theory-of-really-everything.png",
+    { coords:"(G, c⁻¹, h, k_B)", name:"Theory of Really Everything (TORE)", img:"16-theory-of-really-everything.png",
       blurb:"Black holes radiate. Hawking's 1974 discovery that black holes emit thermal radiation is the clearest hint that all four constants must eventually unite.",
-      detail:"The Bekenstein\u2013Hawking entropy links the thermodynamics of a black hole to the area of its horizon. TORE is not yet found, but black holes are already pointing the way.",
+      detail:"The Bekenstein–Hawking entropy links the thermodynamics of a black hole to the area of its horizon. TORE is not yet found, but black holes are already pointing the way.",
       visual:"This outermost piece contains all others. The assembled puzzle is TORE." },
-    { coords:"(0, c\u207B\u00B9, 0, k_B)", name:"Special Relativity & Statistical Mechanics", img:"06-special-relativity-statistical-mechanics.png",
+    { coords:"(0, c⁻¹, 0, k_B)", name:"Special Relativity & Statistical Mechanics", img:"06-special-relativity-statistical-mechanics.png",
       blurb:"What temperature does a moving body have? This question has been debated since 1907 and remains unresolved.",
       detail:"Planck, Einstein, and others proposed different answers — and all may be correct, depending on how you define temperature for a moving system. A rare case of a theory that is more puzzle than solution.",
       visual:"What is the temperature of a moving body?" },
-    { coords:"(0, c\u207B\u00B9, h, k_B)", name:"Quantum Field Theory & Temperature", img:"12-qft-temperature.png",
-      blurb:"Planck's 1900 black-body formula was the first equation to combine c\u207B\u00B9, h, and k_B — it launched quantum physics.",
+    { coords:"(0, c⁻¹, h, k_B)", name:"Quantum Field Theory & Temperature", img:"12-qft-temperature.png",
+      blurb:"Planck's 1900 black-body formula was the first equation to combine c⁻¹, h, and k_B — it launched quantum physics.",
       detail:"The Unruh effect predicts that an accelerating detector in empty space will measure a nonzero temperature. Hot vacuum: still unconfirmed experimentally, but theoretically compelling.",
       visual:"Three constants, the first quantum formula, and a glowing black-body." },
   ];
-  function labelSetForMode(mode){
-    return LABELS; // both modes now show the same full set; depth dimming (below) handles crowding
-  }
 
   // ---------------------------------------------------------------------
-  // 2. 4D MATH  (project_4d_to_3d, rotation_4d — ported 1:1)
+  // 2. 4D MATH
   // ---------------------------------------------------------------------
   const AXIS_INDEX = {X:0, Y:1, Z:2, W:3};
 
-  // Perspective projection from viewpoint Q sitting at distance t2 along
-  // `axis`, onto the 3D hyperplane orthogonal to that axis.
-  // The python script only implements axis='W'; extended here by symmetry
-  // so any of the four axes can act as the "viewing" axis.
+  // Perspective projection from viewpoint Q at distance t2 along `axis`,
+  // onto the 3D hyperplane orthogonal to that axis.
   function project4Dto3D(v4, t2, axis){
     const idx = AXIS_INDEX[axis];
     const w = v4[idx];
     const lam = t2 / (t2 - w);
     const out = [];
     for(let k=0;k<4;k++){ if(k !== idx) out.push(v4[k]*lam); }
-    return out; // 3 coords
-  }
-
-  const PLANES = {
-    XY:[0,1], XZ:[0,2], YZ:[1,2], XW:[0,3], YW:[1,3], ZW:[2,3]
-  };
-
-  function rotation4D(theta, plane){
-    const [i,j] = PLANES[plane];
-    const R = [[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]];
-    const c = Math.cos(theta), s = Math.sin(theta);
-    R[i][i]=c; R[j][j]=c; R[i][j]=-s; R[j][i]=s;
-    return R;
-  }
-
-  function applyRotation(v4, R){
-    const out = new Array(4);
-    for(let k=0;k<4;k++){
-      out[k] = R[k][0]*v4[0] + R[k][1]*v4[1] + R[k][2]*v4[2] + R[k][3]*v4[3];
-    }
     return out;
   }
 
-  // Exact matplotlib mplot3d projection, captured directly from the
-  // notebook's own axes via ax.get_proj() (box_aspect=[1,1,1], axis limits
-  // matching each mode: lim=7 for rotation, lim=9.5 for viewpoint/static),
-  // and applied exactly as mpl_toolkits.mplot3d.proj3d.proj_transform does:
-  // homogeneous multiply by M, then perspective-divide by the resulting w.
-  // This replaces an earlier hand-built elev/azim approximation that,
-  // despite some sign patches, never actually matched matplotlib's real
-  // projection (confirmed by comparing against real notebook screenshots
-  // at theta=0 and theta=60° XY rotation — this version reproduces both).
-  const MPL_M_ROTATION = [
-    [0.0680604194, 0.0392947014, 0, 0],
-    [-0.0196473507, 0.0340302097, 0.0680604194, 0],
-    [0, 0, 0, -10],
-    [-0.0340302097, 0.0589420522, -0.0392947014, 10],
-  ];
-  const MPL_M_VIEWPOINT = [
-    [0.0501497827, 0.0289539905, 0, 0],
-    [-0.0144769953, 0.0250748913, 0.0501497827, 0],
-    [0, 0, 0, -10],
-    [-0.0250748913, 0.0434309858, -0.0289539905, 10],
-  ];
-  function camera3Dto2D(p, M){
-    const [x,y,z] = p;
-    const vw0 = M[0][0]*x + M[0][1]*y + M[0][2]*z + M[0][3];
-    const vw1 = M[1][0]*x + M[1][1]*y + M[1][2]*z + M[1][3];
-    const vw3 = M[3][0]*x + M[3][1]*y + M[3][2]*z + M[3][3]; // homogeneous w
-    // Smaller w = nearer to the viewer (verified against the notebook);
-    // negate so higher `depth` still means "nearer", matching the point
-    // size/opacity and label-dimming code below.
-    return { sx: vw0/vw3, sy: vw1/vw3, depth: -vw3 };
+  const E4 = [[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]];
+  const PLANES = { XY:[0,1], XZ:[0,2], YZ:[1,2], XW:[0,3], YW:[1,3], ZW:[2,3] };
+
+  // Unit vector u in xyz-space for the free plane span(u, w).
+  function freeU(){
+    const p = state.phi*Math.PI/180, t = state.tau*Math.PI/180;
+    return [Math.cos(p)*Math.cos(t), Math.sin(p)*Math.cos(t), Math.sin(t), 0];
+  }
+
+  // Orthonormal pair (a, b) spanning the current rotation plane.
+  // For a coordinate plane IJ this reproduces rotation_4d() of the
+  // notebook exactly: new_i = c v_i - s v_j, new_j = s v_i + c v_j.
+  function planeBasis(){
+    if(state.plane === 'FREE') return [freeU(), E4[3]];
+    const [i,j] = PLANES[state.plane];
+    return [E4[i], E4[j]];
+  }
+
+  function rotateInPlane(v, a, b, theta){
+    let pa=0, pb=0;
+    for(let k=0;k<4;k++){ pa += v[k]*a[k]; pb += v[k]*b[k]; }
+    const c = Math.cos(theta), s = Math.sin(theta);
+    const na = c*pa - s*pb, nb = s*pa + c*pb;
+    const out = new Array(4);
+    for(let k=0;k<4;k++) out[k] = v[k] + (na-pa)*a[k] + (nb-pb)*b[k];
+    return out;
   }
 
   // ---------------------------------------------------------------------
-  // 3. FRAME SEQUENCES  (identical construction to the notebook)
+  // 3. CAMERAS
+  // ---------------------------------------------------------------------
+  // Trackball camera (orthographic). The view is a 3x3 rotation matrix R:
+  // screen x = row 0, screen up = row 1, depth toward viewer = row 2.
+  // Dragging turns the shape about the SCREEN axes (left/right about the
+  // screen's vertical, up/down about its horizontal), endlessly, whatever
+  // the current orientation. Presets are built from yaw/pitch; Iso
+  // (yaw -30°, pitch 30°) reproduces the notebook's matplotlib view
+  // (fitted against ax.get_proj(): the linear part matches to 1e-9).
+  const VB = 640;
+  const D2R = Math.PI/180;
+  const CAMS = {
+    iso:   { yaw: -30*D2R, pitch: 30*D2R },
+    front: { yaw:   0,     pitch:  0 },
+    top:   { yaw:   0,     pitch: 78*D2R },
+  };
+  function camMatrix(yaw, pitch){
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    return [[cy, -sy, 0], [sp*sy, sp*cy, cp], [-cp*sy, -cp*cy, sp]];
+  }
+  function matMul(A, B){
+    return A.map(r => [0,1,2].map(j => r[0]*B[0][j] + r[1]*B[1][j] + r[2]*B[2][j]));
+  }
+  // re-orthonormalise (Gram-Schmidt) so many small drags never drift
+  function orthonormalise(R){
+    const n = v => { const l = Math.hypot(...v) || 1; return v.map(x => x/l); };
+    const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+    const r0 = n(R[0]);
+    const r1 = n(R[1].map((x,k) => x - dot(R[1],r0)*r0[k]));
+    const r2 = [r0[1]*r1[2]-r0[2]*r1[1], r0[2]*r1[0]-r0[0]*r1[2], r0[0]*r1[1]-r0[1]*r1[0]];
+    // keep the original handedness of row 2
+    return dot(r2, R[2]) < 0 ? [r0, r1, r2.map(x => -x)] : [r0, r1, r2];
+  }
+  // turn about the screen's vertical axis (a) and horizontal axis (b)
+  function turnView(R, a, b){
+    const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+    const Ry = [[ca,0,sa],[0,1,0],[-sa,0,ca]];
+    const Rx = [[1,0,0],[0,cb,-sb],[0,sb,cb]];
+    return orthonormalise(matMul(Rx, matMul(Ry, R)));
+  }
+  function orthoRaw(p, R){
+    const [x,y,z] = p;
+    return { sx: R[0][0]*x + R[0][1]*y + R[0][2]*z,
+             sy: R[1][0]*x + R[1][1]*y + R[1][2]*z,
+             depth: R[2][0]*x + R[2][1]*y + R[2][2]*z };
+  }
+  // On-screen size calibrated to the original matplotlib figure:
+  // (norm of M first row / w) * 3600 * 0.8 px per unit; the
+  // viewpoint figure used a wider axis box (lim 9.5 vs 7) -> ratio.
+  const PX_PER_UNIT = 0.07859 / 10 * 3600 * 0.8; // M row norm / homogeneous w (=10)
+  const VIEWPOINT_RATIO = 0.0501497827 / 0.0680604194;
+
+  function toScreen(p3, mode){
+    const c = orthoRaw(p3, state.R);
+    const k = PX_PER_UNIT * (mode === 'rotation' ? 1 : VIEWPOINT_RATIO);
+    return { px: VB/2 + c.sx*k, py: VB/2 - c.sy*k, depth: c.depth };
+  }
+
+  // ---------------------------------------------------------------------
+  // 4. FRAME SEQUENCES
   // ---------------------------------------------------------------------
   function linspace(a,b,n){
     if(n===1) return [a];
-    const out = new Array(n);
-    const step = (b-a)/(n-1);
+    const out = new Array(n); const step = (b-a)/(n-1);
     for(let i=0;i<n;i++) out[i] = a + step*i;
     return out;
   }
-
   const N_POINTS = 100;
-  const VIEWPOINT_START = 6.0; // Viewpoint mode starting t2
+  const VIEWPOINT_START = 6.0;
   const X_VALS = linspace(0, N_POINTS, N_POINTS);
   const A_V = N_POINTS/2;
   const K_V = -1*VIEWPOINT_START*A_V;
   const T_VALUES = X_VALS.map(x => K_V/(x - A_V));
-
-  const ANGLES = linspace(0, 360, 37); // rotation frames, degrees
-
-  const ROTATION_T2 = 6.0; // fixed viewpoint used for rotation mode (script default)
+  const ROTATION_T2 = 6.0;
 
   // ---------------------------------------------------------------------
-  // 4. SVG SCENE SETUP
+  // 5. STATE
+  // ---------------------------------------------------------------------
+  function load(key, fallback){ try{ return localStorage.getItem(key) || fallback; }catch(e){ return fallback; } }
+  function save(key, val){ try{ localStorage.setItem(key, val); }catch(e){} }
+
+  const state = {
+    mode: 'rotation',
+    axis: 'W',
+    plane: 'XY',
+    phi: 45, tau: 20,
+    theta: 0,          // degrees, rotation mode (continuous)
+    frame: 0,          // viewpoint mode frame index
+    playing: false,
+    dir: 1,            // +1 forward, -1 backward
+    speed: 200,        // ms per step (10° per step in rotation mode)
+    showLabels: true,
+    glow: true,
+    theme: load('hcop-theme', 'dark'),
+    cam: 'iso', camPreset: 'iso', R: camMatrix(CAMS.iso.yaw, CAMS.iso.pitch),
+    zoom: 1, panX: 0, panY: 0,
+  };
+
+  // ---------------------------------------------------------------------
+  // 6. SVG SCENE
   // ---------------------------------------------------------------------
   const svgNS = "http://www.w3.org/2000/svg";
   const svg = document.getElementById('stage-svg');
-  const VB = 640;
   svg.setAttribute('viewBox', `0 0 ${VB} ${VB}`);
 
   const defs = document.createElementNS(svgNS,'defs');
@@ -838,61 +718,49 @@
   defs.appendChild(glow);
   svg.appendChild(defs);
 
+  const gView = document.createElementNS(svgNS,'g'); // pan/zoom transform
+  svg.appendChild(gView);
+  const gHalo = document.createElementNS(svgNS,'g');
   const gEdges = document.createElementNS(svgNS,'g');
   const gPoints = document.createElementNS(svgNS,'g');
   const gLabels = document.createElementNS(svgNS,'g');
-  svg.appendChild(gEdges); svg.appendChild(gPoints); svg.appendChild(gLabels);
+  const gHits = document.createElementNS(svgNS,'g');
+  [gHalo, gEdges, gPoints, gLabels, gHits].forEach(g => gView.appendChild(g));
 
-  const lineEls = EDGES.map((e,k) => {
+  function mkLine(parent){
     const l = document.createElementNS(svgNS,'line');
-    l.setAttribute('stroke', EDGE_CSS[EDGE_COLORS[k]]);
-    l.setAttribute('stroke-width', 1.6);
-    l.setAttribute('stroke-opacity', 0.85);
     l.setAttribute('stroke-linecap','round');
-    gEdges.appendChild(l);
+    l.setAttribute('vector-effect','non-scaling-stroke');
+    parent.appendChild(l);
     return l;
-  });
+  }
+  const haloEls = EDGES.map(() => { const l = mkLine(gHalo); l.setAttribute('stroke-width', 13); return l; });
+  const lineEls = EDGES.map(() => mkLine(gEdges));
 
   const pointEls = VERT4D.map(() => {
     const c = document.createElementNS(svgNS,'circle');
-    c.setAttribute('r', 5);
-    c.setAttribute('fill', '#f2efe9');
-    c.setAttribute('filter','url(#glow)');
     gPoints.appendChild(c);
     return c;
   });
 
-  // Generous invisible hit targets, one per vertex, layered above
-  // everything else — this is what's actually clicked/tapped to open the
-  // theory modal, independent of the visible point's (small, depth-scaled)
-  // radius or whether its label is currently shown.
-  const gHits = document.createElementNS(svgNS,'g');
-  svg.appendChild(gHits);
   const hitEls = VERT4D.map((v, i) => {
     const c = document.createElementNS(svgNS,'circle');
     c.setAttribute('r', 16);
     c.setAttribute('fill', 'transparent');
     c.setAttribute('class', 'vertex-hit');
-    c.addEventListener('click', (e) => {
-      if(!state.playing){
-        e.stopPropagation();
-        openTheoryModal(i);
-      }
-      // while playing, let the click bubble up to canvas-wrap -> pause
-    });
+    c.dataset.vertex = i;
     gHits.appendChild(c);
     return c;
   });
 
   const labelEls = [];
   const labelHasContent = new Array(VERT4D.length).fill(false);
-
   function setLabelContent(i, tokens){
     const t = labelEls[i];
     while(t.firstChild) t.removeChild(t.firstChild);
     if(!tokens){ labelHasContent[i] = false; return; }
     labelHasContent[i] = true;
-    let baseline = 0; // tracks cumulative dy so sup/sub shifts reset correctly
+    let baseline = 0;
     tokens.forEach(tok => {
       const s = document.createElementNS(svgNS,'tspan');
       s.textContent = tok.text;
@@ -903,7 +771,6 @@
       t.appendChild(s);
     });
   }
-
   for(let i=0;i<VERT4D.length;i++){
     const t = document.createElementNS(svgNS,'text');
     t.setAttribute('class','vlabel');
@@ -911,225 +778,440 @@
     gLabels.appendChild(t);
     labelEls.push(t);
   }
+  LABELS.forEach((spec,i) => setLabelContent(i, spec));
 
-  function applyLabelSet(mode){
-    const specs = labelSetForMode(mode);
-    specs.forEach((spec,i) => setLabelContent(i, spec));
+  // ---------------------------------------------------------------------
+  // 7. LOOK: theme + palette
+  // ---------------------------------------------------------------------
+  function colors(){ return PALETTES[state.theme]; }
+
+  function applyLook(){
+    document.documentElement.setAttribute('data-theme', state.theme);
+    document.querySelectorAll('#theme-seg button').forEach(b => b.classList.toggle('active', b.dataset.theme === state.theme));
+    const col = colors();
+    EDGES.forEach((e,k) => {
+      lineEls[k].setAttribute('stroke', col[EDGE_AXIS[k]]);
+      haloEls[k].setAttribute('stroke', col[EDGE_AXIS[k]]);
+    });
+    const dark = state.theme === 'dark';
+    pointEls.forEach(c => {
+      c.setAttribute('fill', dark ? '#f2efe9' : '#1f2fa8');
+      if(dark){ c.setAttribute('filter','url(#glow)'); c.removeAttribute('stroke'); }
+      else { c.removeAttribute('filter'); c.setAttribute('stroke','#0f1760'); c.setAttribute('stroke-width','1'); }
+    });
+    document.getElementById('legend').innerHTML = `<span class="title">Axis color:</span>` +
+      AXIS_NAMES.map((n,k) => `<div class="item"><span class="sw" style="background:${col[k]}"></span>${n}</div>`).join('');
+    save('hcop-theme', state.theme);
   }
 
   // ---------------------------------------------------------------------
-  // 5. RENDER
+  // 8. RENDER
   // ---------------------------------------------------------------------
-  const titleMain = document.getElementById('title-main');
-  const titleSub = document.getElementById('title-sub');
 
-  const FIT_SCALE = 0.8; // shrink the projected scene so it sits comfortably inside the canvas
-  // The exact M matrices output tiny "matplotlib display units" (~0.01-0.09
-  // at a typical frame), not pixels — SCREEN_SCALE converts those into our
-  // SVG viewBox, calibrated once against a representative frame.
-  const SCREEN_SCALE = 3600;
-  function worldToScreen(sx, sy){
-    const scale = SCREEN_SCALE * FIT_SCALE;
-    return { px: VB/2 + sx*scale, py: VB/2 - sy*scale };
-  }
+  function fmtVec(u){ return '(' + u.slice(0,3).map(x => x.toFixed(2)).join(', ') + ', 0)'; }
 
   function render(){
     const mode = state.mode;
-    let vertsFor3D = VERT4D;
-    let t2, axis, thetaDeg=0, plane=state.plane, M;
+    let verts = VERT4D, t2, axis, inPlane = null;
 
     if(mode === 'rotation'){
-      const theta = ANGLES[state.frame] * Math.PI/180;
-      const R = rotation4D(theta, plane);
-      vertsFor3D = VERT4D.map(v => applyRotation(v, R));
-      t2 = ROTATION_T2; axis = 'W'; M = MPL_M_ROTATION;
-      thetaDeg = ANGLES[state.frame];
+      const [a,b] = planeBasis();
+      const th = state.theta * Math.PI/180;
+      verts = VERT4D.map(v => rotateInPlane(v, a, b, th));
+      t2 = ROTATION_T2; axis = 'W';
+      inPlane = [0,1,2,3].map(k => Math.hypot(a[k], b[k])); // share of each axis in the plane
     } else {
-      t2 = T_VALUES[state.frame]; axis = state.axis; M = MPL_M_VIEWPOINT;
+      t2 = T_VALUES[state.frame]; axis = state.axis;
     }
 
-    const proj3 = vertsFor3D.map(v => project4Dto3D(v, t2, axis));
-    const cam = proj3.map(p => camera3Dto2D(p, M));
-    const screen = cam.map(p => worldToScreen(p.sx, p.sy));
-
-    EDGES.forEach((e,k) => {
-      const [i,j] = e;
-      lineEls[k].setAttribute('x1', screen[i].px);
-      lineEls[k].setAttribute('y1', screen[i].py);
-      lineEls[k].setAttribute('x2', screen[j].px);
-      lineEls[k].setAttribute('y2', screen[j].py);
-    });
-
-    const depths = cam.map(c => c.depth);
+    const screen = verts.map(v => toScreen(project4Dto3D(v, t2, axis), mode));
+    const depths = screen.map(s => s.depth);
     const dMin = Math.min(...depths), dMax = Math.max(...depths);
     const dRange = (dMax - dMin) || 1;
+    const near = depths.map(d => (d - dMin)/dRange); // 0 far .. 1 near
+
+    // edges, back to front
+    const order = EDGES.map((e,k) => k).sort((p,q) =>
+      (near[EDGES[p][0]] + near[EDGES[p][1]]) - (near[EDGES[q][0]] + near[EDGES[q][1]]));
+    const light = state.theme === 'light';
+    order.forEach(k => {
+      const [i,j] = EDGES[k];
+      const l = lineEls[k], h = haloEls[k];
+      [l,h].forEach(el => {
+        el.setAttribute('x1', screen[i].px); el.setAttribute('y1', screen[i].py);
+        el.setAttribute('x2', screen[j].px); el.setAttribute('y2', screen[j].py);
+      });
+      const t = (near[i] + near[j]) / 2;
+      l.setAttribute('stroke-width', ((light ? 2.4 : 1.6) + t*(light ? 1.8 : 0.9)).toFixed(2));
+      l.setAttribute('stroke-opacity', (0.65 + t*0.35).toFixed(2));
+      gEdges.appendChild(l);
+      const g = (inPlane && state.glow) ? inPlane[EDGE_AXIS[k]] : 0;
+      h.style.display = g > 0.25 ? '' : 'none';
+      h.setAttribute('stroke-opacity', ((light ? 0.22 : 0.28) * g).toFixed(3));
+    });
 
     screen.forEach((s,i) => {
-      pointEls[i].setAttribute('cx', s.px);
-      pointEls[i].setAttribute('cy', s.py);
-      const t = (depths[i]-dMin)/dRange; // 0 far .. 1 near
-      pointEls[i].setAttribute('r', 3.5 + t*0.45);
-      pointEls[i].setAttribute('fill-opacity', 0.55 + t*0.45);
-
-      hitEls[i].setAttribute('cx', s.px);
-      hitEls[i].setAttribute('cy', s.py);
+      const t = near[i];
+      pointEls[i].setAttribute('cx', s.px); pointEls[i].setAttribute('cy', s.py);
+      pointEls[i].setAttribute('r', light ? (4.2 + t*2.2) : (3.5 + t*0.45));
+      pointEls[i].setAttribute('fill-opacity', light ? 1 : (0.55 + t*0.45));
+      hitEls[i].setAttribute('cx', s.px); hitEls[i].setAttribute('cy', s.py);
 
       const off = 12;
       labelEls[i].setAttribute('x', s.px + off);
       labelEls[i].setAttribute('y', s.py - off*0.5);
       if(labelHasContent[i] && state.showLabels){
         labelEls[i].style.display = '';
-        // depth-based dimming: labels toward the back fade out instead of
-        // all 16 competing for attention at once
-        const labelOpacity = Math.max(0, (t - 0.15) / 0.85);
-        labelEls[i].style.opacity = labelOpacity.toFixed(2);
+        labelEls[i].style.opacity = Math.max(0, (t - 0.15) / 0.85).toFixed(2);
       } else {
         labelEls[i].style.display = 'none';
       }
     });
 
-    if(mode === 'rotation'){
-      titleMain.textContent = `Rotation around ${plane}, θ = ${thetaDeg.toFixed(1)}°`;
-      //titleSub.textContent = `Viewpoint = (0, 0, 0, ${t2.toFixed(1)})`;
+  }
+
+  function applyView(){
+    gView.setAttribute('transform',
+      `translate(${VB/2 + state.panX} ${VB/2 + state.panY}) scale(${state.zoom}) translate(${-VB/2} ${-VB/2})`);
+  }
+
+  // ---------------------------------------------------------------------
+  // 9. PLAYBACK  (smooth, requestAnimationFrame)
+  // ---------------------------------------------------------------------
+  let rafId = null, lastT = null, acc = 0;
+
+  function degPerSec(){ return 10 * 1000 / state.speed; } // 10° per step, as in the notebook
+  function updateSpeedLabel(){
+    document.getElementById('speed-val').textContent = state.mode === 'rotation'
+      ? `${degPerSec().toFixed(0)}°/s` : `${(1000/state.speed).toFixed(1)} fps`;
+  }
+
+  function tick(now){
+    if(!state.playing){ rafId = null; return; }
+    if(lastT === null) lastT = now;
+    const dt = Math.min(100, now - lastT); lastT = now;
+    if(state.mode === 'rotation'){
+      state.theta = (((state.theta + state.dir*degPerSec()*dt/1000) % 360) + 360) % 360;
     } else {
-      titleMain.textContent = `Viewpoint distance = ${t2.toFixed(2)}  (Q along ${axis})`;
-      titleSub.textContent = '';
+      acc += dt;
+      while(acc >= state.speed){
+        acc -= state.speed;
+        const n = T_VALUES.length;
+        // viewpoint sweep bounces at both ends (as before); the highlighted
+        // button follows the direction it is actually moving in
+        let f = state.frame + state.dir;
+        if(f >= n-1){ f = n-1; state.dir = -1; setPlayUI(); }
+        if(f <= 0){ f = 0; state.dir = 1; setPlayUI(); }
+        state.frame = f;
+      }
     }
+    syncScrubber(); render();
+    rafId = requestAnimationFrame(tick);
   }
 
-  // ---------------------------------------------------------------------
-  // 6. STATE + CONTROLS
-  // ---------------------------------------------------------------------
-  const state = {
-    mode: 'rotation',
-    axis: 'W',
-    plane: 'XY',
-    frame: 0,
-    playing: false,
-    speed: 200,
-    showLabels: true,
-  };
-
-  let timer = null;
-  let direction = 1; // for back-and-forth ping-pong playback
-
-  function frameCount(){
-    return state.mode === 'rotation' ? ANGLES.length : T_VALUES.length;
+  const ICON_FWD   = '<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>';
+  const ICON_BACK  = '<svg viewBox="0 0 16 16"><path d="M12 2L2 8l10 6z"/></svg>';
+  const ICON_PAUSE = '<svg viewBox="0 0 16 16"><rect x="3" y="2" width="4" height="12"/><rect x="9" y="2" width="4" height="12"/></svg>';
+  function setPlayUI(){
+    const fwd = state.playing && state.dir > 0, bwd = state.playing && state.dir < 0;
+    const bBack = document.getElementById('btn-back'), bPlay = document.getElementById('btn-play');
+    bBack.innerHTML = bwd ? `${ICON_PAUSE}<span>Pause</span>` : `<span>Back</span>${ICON_BACK}`;
+    bPlay.innerHTML = fwd ? `${ICON_PAUSE}<span>Pause</span>` : `${ICON_FWD}<span>Play</span>`;
+    bBack.classList.toggle('running', bwd);
+    bPlay.classList.toggle('running', fwd);
+    document.getElementById('btn-spin').textContent = state.playing ? 'Stop' : (state.mode === 'rotation' ? 'Spin in 4D' : 'Play');
   }
-
-  function stopPlayback(){
-    state.playing = false;
-    if(timer){ clearInterval(timer); timer = null; }
-    document.getElementById('play-label').textContent = 'Play';
-    document.getElementById('play-icon').innerHTML = '<path d="M4 2l10 6-10 6z"/>';
+  function stopPlayback(){ state.playing = false; setPlayUI(); }
+  function startPlayback(dir){
+    if(dir) state.dir = dir;
+    state.playing = true; lastT = null; acc = 0; setPlayUI();
+    if(!rafId) rafId = requestAnimationFrame(tick);
   }
-
-  function startPlayback(){
-    state.playing = true;
-    document.getElementById('play-label').textContent = 'Pause';
-    document.getElementById('play-icon').innerHTML = '<rect x="3" y="2" width="4" height="12"/><rect x="9" y="2" width="4" height="12"/>';
-    if(timer) clearInterval(timer);
-    timer = setInterval(() => {
-      const n = frameCount();
-      let f = state.frame + direction;
-      if(f >= n-1){ f = n-1; direction = -1; }
-      if(f <= 0){ f = 0; direction = 1; }
-      state.frame = f;
-      syncScrubber();
-      render();
-    }, state.speed);
+  // big buttons: start in that direction, switch direction, or pause if already running that way
+  function playDir(dir){
+    if(state.playing && state.dir === dir) stopPlayback(); else startPlayback(dir);
   }
-
-  function togglePlay(){
-    if(state.playing) stopPlayback(); else startPlayback();
-  }
+  function togglePlay(){ state.playing ? stopPlayback() : startPlayback(); }
 
   function syncScrubber(){
     const scrub = document.getElementById('scrubber');
-    scrub.max = frameCount()-1;
-    scrub.value = state.frame;
-    document.getElementById('scrub-current').textContent = `frame ${state.frame}`;
-    document.getElementById('scrub-total').textContent = `/ ${frameCount()-1}`;
+    if(state.mode === 'rotation'){
+      scrub.max = 360; scrub.value = Math.round(state.theta);
+      document.getElementById('scrub-current').textContent = `θ = ${Math.round(state.theta)}°`;
+      document.getElementById('scrub-total').textContent = '/ 360°';
+    } else {
+      scrub.max = T_VALUES.length-1; scrub.value = state.frame;
+      document.getElementById('scrub-current').textContent = `frame ${state.frame}`;
+      document.getElementById('scrub-total').textContent = `/ ${T_VALUES.length-1}`;
+      document.getElementById('vp-dist').textContent = `Viewpoint distance = ${T_VALUES[state.frame].toFixed(2)} along ${state.axis}`;
+    }
+    document.getElementById('vp-dist').classList.toggle('visible', state.mode === 'viewpoint');
+  }
+
+  // ---------------------------------------------------------------------
+  // 10. CONTROLS
+  // ---------------------------------------------------------------------
+  const planeHint = document.getElementById('plane-hint');
+  function updateAxisHint(){
+    document.getElementById('axis-hint').innerHTML =
+      `Move the viewpoint along axis <b>${state.axis}</b> toward the hyperplane. The tesseract swells and turns inside‑out as the viewer passes through it.`;
+  }
+  function updatePlaneUI(){
+    document.getElementById('free-ctrl').classList.toggle('visible', state.plane === 'FREE');
+    document.getElementById('phi-val').textContent = `${state.phi}°`;
+    document.getElementById('tau-val').textContent = `${state.tau}°`;
+    document.getElementById('uvec').textContent = `u = ${fmtVec(freeU())}`;
+    if(state.plane === 'FREE'){
+      planeHint.innerHTML = 'Every 4D rotation turns things inside one plane. Here the plane is spanned by <b>w</b> and a direction <b>u</b> you choose in ordinary space.';
+    } else if(state.plane.includes('W')){
+      const o = state.plane[0].toLowerCase();
+      planeHint.innerHTML = `Turning through the fourth dimension: edges along <b>${o}</b> and <b>w</b> stretch and shrink, the other two directions keep their length.`;
+    } else {
+      planeHint.innerHTML = `${state.plane} looks like an ordinary 3D spin — w is not involved, so the inner and outer cubes keep their roles.`;
+    }
   }
 
   function setMode(mode){
     stopPlayback();
-    state.mode = mode;
-    state.frame = 0;
-    direction = 1;
-
+    state.mode = mode; state.frame = 0; state.theta = 0; state.dir = 1;
     document.querySelectorAll('#mode-seg button').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
     document.getElementById('axis-picker').style.display = mode === 'viewpoint' ? 'block' : 'none';
     document.getElementById('plane-picker').style.display = mode === 'rotation' ? 'block' : 'none';
-
-    applyLabelSet(mode);
-    syncScrubber();
-    render();
-    startPlayback(); // motion starts immediately on entering either mode
+    updateSpeedLabel(); syncScrubber(); render();
+    startPlayback();
   }
 
   document.getElementById('mode-seg').addEventListener('click', e => {
-    const btn = e.target.closest('button[data-mode]');
-    if(btn) setMode(btn.dataset.mode);
+    const btn = e.target.closest('button[data-mode]'); if(btn) setMode(btn.dataset.mode);
   });
 
   document.getElementById('axis-btns').addEventListener('click', e => {
-    const chip = e.target.closest('.chip[data-axis]');
-    if(!chip) return;
+    const chip = e.target.closest('.chip[data-axis]'); if(!chip) return;
     document.querySelectorAll('#axis-btns .chip').forEach(c => c.classList.remove('active'));
     chip.classList.add('active');
-    state.axis = chip.dataset.axis;
-    render();
+    state.axis = chip.dataset.axis; updateAxisHint(); syncScrubber(); render();
   });
 
   document.getElementById('plane-btns').addEventListener('click', e => {
-    const chip = e.target.closest('.chip[data-plane]');
-    if(!chip) return;
+    const chip = e.target.closest('.chip[data-plane]'); if(!chip) return;
     document.querySelectorAll('#plane-btns .chip').forEach(c => c.classList.remove('active'));
     chip.classList.add('active');
-    state.plane = chip.dataset.plane;
-    state.frame = 0;
-    syncScrubber();
-    render();
-    startPlayback();
+    state.plane = chip.dataset.plane; state.theta = 0;
+    updatePlaneUI(); syncScrubber(); render(); startPlayback();
   });
 
-  document.getElementById('btn-play').addEventListener('click', togglePlay);
+  ['phi','tau'].forEach(id => document.getElementById(id).addEventListener('input', e => {
+    state[id] = parseInt(e.target.value, 10); updatePlaneUI(); render();
+  }));
 
-  // Tap/click anywhere on the canvas toggles play/pause — works the same
-  // for touch (tap) and desktop (mouse click). Vertex hit targets
-  // stopPropagation when paused (see gHits above) so a click on a vertex
-  // opens the theory modal instead of resuming playback.
-  document.querySelector('.canvas-wrap').addEventListener('click', togglePlay);
+  document.getElementById('cam-btns').addEventListener('click', e => {
+    const chip = e.target.closest('.chip[data-cam]'); if(!chip) return;
+    document.querySelectorAll('#cam-btns .chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    setCam(chip.dataset.cam);
+  });
+
+  document.getElementById('theme-seg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-theme]'); if(!b) return;
+    state.theme = b.dataset.theme; applyLook(); render();
+  });
+
+  document.getElementById('btn-play').addEventListener('click', () => playDir(1));
+  document.getElementById('btn-back').addEventListener('click', () => playDir(-1));
+  document.getElementById('btn-spin').addEventListener('click', e => { e.stopPropagation(); togglePlay(); });
+  document.getElementById('btn-spin').addEventListener('pointerdown', e => e.stopPropagation());
+
+  function step(dir){
+    stopPlayback();
+    if(state.mode === 'rotation') state.theta = (state.theta + dir*10 + 360) % 360;
+    else state.frame = Math.max(0, Math.min(T_VALUES.length-1, state.frame + dir));
+    syncScrubber(); render();
+  }
+  document.getElementById('btn-prev').addEventListener('click', () => step(-1));
+  document.getElementById('btn-next').addEventListener('click', () => step(1));
+
+  document.getElementById('scrubber').addEventListener('input', e => {
+    stopPlayback();
+    const v = parseInt(e.target.value, 10);
+    if(state.mode === 'rotation') state.theta = v; else state.frame = v;
+    syncScrubber(); render();
+  });
+
+  document.getElementById('speed').addEventListener('input', e => {
+    state.speed = parseInt(e.target.value, 10); updateSpeedLabel();
+  });
+
+  document.getElementById('labels-toggle').addEventListener('change', e => { state.showLabels = e.target.checked; render(); });
+  document.getElementById('glow-toggle').addEventListener('change', e => { state.glow = e.target.checked; render(); });
 
   // ---------------------------------------------------------------------
-  // Theory modal
+  // 11. GESTURES (same scheme as the PlanckPlay app)
+  //   turn the shape : mouse drag / one finger
+  //   zoom           : scroll wheel / pinch two fingers
+  //   move the view  : Ctrl+drag or right-button drag / slide two fingers
+  //   tap            : play/pause;  tap a vertex while paused: theory card
   // ---------------------------------------------------------------------
-  const theoryOverlay = document.getElementById('theory-overlay');
-  const theoryImg = document.getElementById('theory-img');
-  const theoryCoords = document.getElementById('theory-coords');
-  const theoryName = document.getElementById('theory-name');
-  const theoryBlurb = document.getElementById('theory-blurb');
-  const theoryDetailP = document.getElementById('theory-detail-p');
-  const theoryVisualNote = document.getElementById('theory-visual-note');
+  const wrap = document.getElementById('canvas-wrap');
+  const recentreBtn = document.getElementById('btn-recentre');
+  const pointers = new Map();
+  let gesture = null;
+  const ZMIN = 0.5, ZMAX = 4;
+  const ORBIT_SPEED = 0.008; // radians per CSS pixel
 
-  // Renders "k_B" as a true subscript; c⁻¹ is already stored as literal
-  // unicode superscript characters in the content strings, so it needs no
-  // conversion here.
-  function formatSubscripts(str){
-    return str.replace(/k_B/g, 'k<sub>B</sub>');
+  function svgScale(){ return VB / wrap.getBoundingClientRect().width; }
+  function clampZoom(z){ return Math.max(ZMIN, Math.min(ZMAX, z)); }
+  // keep the shape reachable: the view centre can move at most half a
+  // canvas (times zoom) away, so it can never be lost off-screen
+  function clampPan(){
+    const lim = VB*0.45*Math.max(1, state.zoom);
+    state.panX = Math.max(-lim, Math.min(lim, state.panX));
+    state.panY = Math.max(-lim, Math.min(lim, state.panY));
+  }
+  function updateRecentre(){
+    const centred = Math.abs(state.zoom-1) < 0.01 && Math.abs(state.panX) < 0.5 && Math.abs(state.panY) < 0.5
+                    && state.cam !== null; // turned away from the preset -> offer Recentre too
+    recentreBtn.classList.toggle('hidden', centred);
+  }
+  function viewChanged(){ clampPan(); applyView(); updateRecentre(); }
+
+  function localPoint(x, y){
+    const r = wrap.getBoundingClientRect(), s = svgScale();
+    return { x: (x - r.left)*s - VB/2, y: (y - r.top)*s - VB/2 };
+  }
+  function twoFinger(){
+    const [p1,p2] = [...pointers.values()];
+    return { mid: localPoint((p1.x+p2.x)/2, (p1.y+p2.y)/2), dist: Math.max(1, Math.hypot(p1.x-p2.x, p1.y-p2.y)) };
+  }
+  function setCamChipsActive(name){
+    document.querySelectorAll('#cam-btns .chip').forEach(c => c.classList.toggle('active', c.dataset.cam === name));
   }
 
+  wrap.addEventListener('contextmenu', e => e.preventDefault());
+
+  wrap.addEventListener('pointerdown', e => {
+    if(e.target.closest('.overlay-btn')) return;
+    wrap.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(pointers.size === 1){
+      const pan = e.pointerType === 'mouse' && (e.ctrlKey || e.metaKey || e.button === 2);
+      gesture = { kind: pan ? 'pan' : 'orbit', moved:false, target:e.target,
+        lastX:e.clientX, lastY:e.clientY, startX:e.clientX, startY:e.clientY };
+    } else if(pointers.size === 2){
+      const t = twoFinger();
+      gesture = { kind:'pinch', moved:true, mid0:t.mid, dist0:t.dist, zoom0:state.zoom, panX0:state.panX, panY0:state.panY };
+    }
+  });
+
+  wrap.addEventListener('pointermove', e => {
+    if(!pointers.has(e.pointerId) || !gesture) return;
+    pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if(gesture.kind === 'idle') return; // one finger left over from a pinch: do nothing
+    if(gesture.kind === 'pinch'){
+      if(pointers.size < 2) return;
+      const t = twoFinger();
+      const z = clampZoom(gesture.zoom0 * t.dist / gesture.dist0);
+      const f = z / gesture.zoom0;
+      // zoom about the starting midpoint, then follow the midpoint (= slide)
+      state.zoom = z;
+      state.panX = t.mid.x - (gesture.mid0.x - gesture.panX0) * f;
+      state.panY = t.mid.y - (gesture.mid0.y - gesture.panY0) * f;
+      viewChanged();
+      return;
+    }
+    if(!gesture.moved && Math.hypot(e.clientX-gesture.startX, e.clientY-gesture.startY) > 6){
+      gesture.moved = true; wrap.classList.add('dragging');
+    }
+    if(!gesture.moved) return;
+    const dx = e.clientX - gesture.lastX, dy = e.clientY - gesture.lastY;
+    gesture.lastX = e.clientX; gesture.lastY = e.clientY;
+    if(gesture.kind === 'pan'){
+      const s = svgScale();
+      state.panX += dx*s; state.panY += dy*s; viewChanged();
+    } else {
+      state.R = turnView(state.R, dx*ORBIT_SPEED, dy*ORBIT_SPEED);
+      state.cam = null; setCamChipsActive(null); updateRecentre();
+      if(!state.playing) render();
+    }
+  });
+
+  function endPointer(e){
+    if(!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+    wrap.classList.remove('dragging');
+    if(pointers.size === 0 && gesture){
+      if(!gesture.moved && e.type === 'pointerup' && gesture.kind !== 'pinch'){
+        const hit = gesture.target && gesture.target.dataset && gesture.target.dataset.vertex;
+        if(hit !== undefined && !state.playing) openTheoryModal(parseInt(hit, 10));
+        else togglePlay();
+      }
+      gesture = null;
+    } else if(pointers.size === 1 && gesture && gesture.kind === 'pinch'){
+      // lifting one finger of a pinch does not turn the shape
+      gesture = { kind:'idle', moved:true };
+    }
+  }
+  wrap.addEventListener('pointerup', endPointer);
+  wrap.addEventListener('pointercancel', endPointer);
+
+  wrap.addEventListener('wheel', e => {
+    e.preventDefault();
+    const p = localPoint(e.clientX, e.clientY);
+    const z = clampZoom(state.zoom * Math.exp(-e.deltaY * 0.0015));
+    const f = z / state.zoom;
+    state.panX = p.x - (p.x - state.panX) * f;
+    state.panY = p.y - (p.y - state.panY) * f;
+    state.zoom = z;
+    viewChanged();
+  }, { passive:false });
+
+  // Recentre: back to the default view — no zoom, no offset, and the
+  // camera angle of the last chosen preset (Iso unless Front/Top was picked)
+  function recentre(){
+    state.zoom = 1; state.panX = 0; state.panY = 0;
+    setCam(state.camPreset);
+    viewChanged();
+  }
+  recentreBtn.addEventListener('click', e => { e.stopPropagation(); recentre(); });
+  recentreBtn.addEventListener('pointerdown', e => e.stopPropagation());
+
+  function setCam(name){
+    state.cam = name; state.camPreset = name; state.R = camMatrix(CAMS[name].yaw, CAMS[name].pitch);
+    setCamChipsActive(name); updateRecentre(); render();
+  }
+
+  // ---------------------------------------------------------------------
+  // 12. FILM MODE
+  // ---------------------------------------------------------------------
+  let exitTimer = null;
+  function enterFilm(){
+    document.body.classList.add('film');
+    showExitBriefly();
+    render();
+  }
+  function exitFilm(){ document.body.classList.remove('film', 'show-exit'); render(); }
+  function showExitBriefly(){
+    document.body.classList.add('show-exit');
+    clearTimeout(exitTimer);
+    exitTimer = setTimeout(() => document.body.classList.remove('show-exit'), 2200);
+  }
+  document.getElementById('btn-film').addEventListener('click', enterFilm);
+  document.getElementById('film-exit').addEventListener('click', exitFilm);
+  document.addEventListener('mousemove', () => { if(document.body.classList.contains('film')) showExitBriefly(); });
+
+  // ---------------------------------------------------------------------
+  // 13. THEORY MODAL
+  // ---------------------------------------------------------------------
+  const theoryOverlay = document.getElementById('theory-overlay');
+  function formatSubscripts(str){ return str.replace(/k_B/g, 'k<sub>B</sub>'); }
   function openTheoryModal(i){
-    const t = THEORIES[i];
-    if(!t) return;
-    theoryImg.src = `images/${t.img}`;
-    theoryImg.alt = t.name;
-    theoryCoords.innerHTML = formatSubscripts(t.coords);
-    theoryName.innerHTML = formatSubscripts(t.name);
-    theoryBlurb.innerHTML = formatSubscripts(t.blurb);
-    theoryDetailP.innerHTML = formatSubscripts(t.detail);
-    theoryVisualNote.innerHTML = `Visual: ${formatSubscripts(t.visual)}`;
+    const t = THEORIES[i]; if(!t) return;
+    document.getElementById('theory-img').src = `images/${t.img}`;
+    document.getElementById('theory-img').alt = t.name;
+    document.getElementById('theory-coords').innerHTML = formatSubscripts(t.coords);
+    document.getElementById('theory-name').innerHTML = formatSubscripts(t.name);
+    document.getElementById('theory-blurb').innerHTML = formatSubscripts(t.blurb);
+    document.getElementById('theory-detail-p').innerHTML = formatSubscripts(t.detail);
+    document.getElementById('theory-visual-note').innerHTML = `Visual: ${formatSubscripts(t.visual)}`;
     theoryOverlay.classList.add('open');
     theoryOverlay.setAttribute('aria-hidden', 'false');
   }
@@ -1138,54 +1220,38 @@
     theoryOverlay.setAttribute('aria-hidden', 'true');
   }
   document.getElementById('theory-close').addEventListener('click', closeTheoryModal);
-  theoryOverlay.addEventListener('click', e => {
-    if(e.target === theoryOverlay) closeTheoryModal(); // click on backdrop, not the card itself
-  });
+  theoryOverlay.addEventListener('click', e => { if(e.target === theoryOverlay) closeTheoryModal(); });
   document.addEventListener('keydown', e => {
-    if(e.key === 'Escape' && theoryOverlay.classList.contains('open')) closeTheoryModal();
-  });
-
-  document.getElementById('btn-prev').addEventListener('click', () => {
-    stopPlayback();
-    state.frame = Math.max(0, state.frame - 1);
-    syncScrubber(); render();
-  });
-  document.getElementById('btn-next').addEventListener('click', () => {
-    stopPlayback();
-    state.frame = Math.min(frameCount()-1, state.frame + 1);
-    syncScrubber(); render();
-  });
-
-  document.getElementById('scrubber').addEventListener('input', e => {
-    stopPlayback();
-    state.frame = parseInt(e.target.value, 10);
-    document.getElementById('scrub-current').textContent = `frame ${state.frame}`;
-    render();
-  });
-
-  document.getElementById('speed').addEventListener('input', e => {
-    state.speed = parseInt(e.target.value, 10);
-    document.getElementById('speed-val').textContent = `${(1000/state.speed).toFixed(1)} fps`;
-    if(state.playing){ startPlayback(); }
-  });
-
-  document.getElementById('labels-toggle').addEventListener('change', e => {
-    state.showLabels = e.target.checked;
-    render();
+    if(e.key !== 'Escape') return;
+    if(theoryOverlay.classList.contains('open')) closeTheoryModal();
+    else if(document.body.classList.contains('film')) exitFilm();
   });
 
   document.getElementById('back-link').addEventListener('click', function(e){
-  if (document.referrer && document.referrer.includes(location.hostname)) {
-    e.preventDefault();
-    history.back();
-  }
+    if (document.referrer && document.referrer.includes(location.hostname)) {
+      e.preventDefault(); history.back();
+    }
   });
 
-  // init — land directly in Rotation/XY, already animating
-  applyLabelSet(state.mode);
-  syncScrubber();
-  render();
-  startPlayback();
+  // ---------------------------------------------------------------------
+  // init — land in Rotation/XY, already animating.
+  // URL options for recording, e.g. ?theme=light&plane=XW&cam=top&film=1
+  // ---------------------------------------------------------------------
+  const q = new URLSearchParams(location.search);
+  if(q.get('theme') && PALETTES[q.get('theme')]) state.theme = q.get('theme');
+  if(q.get('plane') && (PLANES[q.get('plane').toUpperCase()] || q.get('plane').toUpperCase()==='FREE')) state.plane = q.get('plane').toUpperCase();
+  if(q.get('phi')) state.phi = parseInt(q.get('phi'),10);
+  if(q.get('tau')) state.tau = parseInt(q.get('tau'),10);
+  if(q.get('cam') && CAMS[q.get('cam')]){ state.cam = q.get('cam'); state.camPreset = state.cam; state.R = camMatrix(CAMS[state.cam].yaw, CAMS[state.cam].pitch); }
+  if(q.get('theta')) state.theta = parseFloat(q.get('theta'));
+  document.getElementById('phi').value = state.phi;
+  document.getElementById('tau').value = state.tau;
+  document.querySelectorAll('#plane-btns .chip').forEach(c => c.classList.toggle('active', c.dataset.plane === state.plane));
+  document.querySelectorAll('#cam-btns .chip').forEach(c => c.classList.toggle('active', c.dataset.cam === state.cam));
+  if(q.get('film') === '1') document.body.classList.add('film');
+
+  applyLook(); applyView(); updateRecentre(); updatePlaneUI(); updateAxisHint(); updateSpeedLabel(); syncScrubber(); render();
+  if(q.get('paused') !== '1') startPlayback(); else setPlayUI();
 
 })();
 </script>
